@@ -1639,7 +1639,7 @@ async function main() {
   // ── Galleries load their pictures as the visitor scrolls (council #13519-#13566, 2026-11-27) ──
   // Before: the fog's cloneNode copy and the stacked, not-yet-placed scatter grid each made the browser fetch
   // every picture on opening (Photography: all 300 photos, 69 MB, on a phone).
-  for (const path of ["/photography/", "/"]) {
+  for (const path of ["/photography/", "/", "/archive/"]) {
     await check(`Gallery loads as you scroll (${path}, phone): only the pictures near the screen download on opening`, async () => {
       const page = await browser.newPage();
       await page.setViewport(390, 844, true);
@@ -1661,23 +1661,50 @@ async function main() {
     });
   }
 
-  await check("Grid pictures still show if layout never places them, even when the page's load event never fires", async () => {
+  for (const path of ["/photography/", "/archive/"]) {
+    await check(`Grid pictures still show if layout never places them, even when the page's load event never fires (${path})`, async () => {
+      const page = await browser.newPage();
+      await page.setViewport(390, 844, true);
+      // no width for the grid -> layout() keeps waiting and never adds .aw-ready
+      await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth'); Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return this.classList && this.classList.contains('aw-grid') ? 0 : d.get.call(this); } }); })()` }, page.sessionId);
+      // the logos are never answered, so "load" never fires (Aster, council #13564)
+      await browser.send("Fetch.enable", { patterns: [{ urlPattern: "*logo-sm*", requestStage: "Request" }] }, page.sessionId);
+      await page.goto(BASE_URL + path, { timeout: 1500 });
+      const shown = `(() => { const a = Array.from(document.querySelectorAll('body > main .aw-img')); return a.length > 40 && a.every(i => getComputedStyle(i).display !== 'none'); })()`;
+      const early = await page.evaluate(`(() => ({ ready: document.readyState, hidden: Array.from(document.querySelectorAll('body > main .aw-img')).filter(i => getComputedStyle(i).display === 'none').length }))()`);
+      const ok = await page.waitFor(shown, { timeout: 8000 });
+      const loadFired = await page.evaluate(`document.readyState === 'complete'`);
+      await page.close();
+      if (loadFired) throw new Error("the stalled logos didn't hold 'load' back: this check tests nothing");
+      if (!early.hidden) throw new Error("pictures were not hidden before layout: the grid hides nothing (or layout ran)");
+      if (!ok) throw new Error("pictures never shown: the fallback didn't fire without 'load'");
+      return true;
+    });
+  }
+
+  await check("Archive pictures remain visible with JavaScript disabled", async () => {
     const page = await browser.newPage();
-    await page.setViewport(390, 844, true);
-    // no width for the grid -> layout() keeps waiting and never adds .aw-ready
-    await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth'); Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return this.classList && this.classList.contains('aw-grid') ? 0 : d.get.call(this); } }); })()` }, page.sessionId);
-    // the logos are never answered, so "load" never fires (Aster, council #13564)
-    await browser.send("Fetch.enable", { patterns: [{ urlPattern: "*logo-sm*", requestStage: "Request" }] }, page.sessionId);
-    await page.goto(BASE_URL + "/photography/", { timeout: 1500 });
-    const shown = `(() => { const a = Array.from(document.querySelectorAll('body > main .aw-img')); return a.length > 40 && a.every(i => getComputedStyle(i).display !== 'none'); })()`;
-    const early = await page.evaluate(`(() => ({ ready: document.readyState, hidden: Array.from(document.querySelectorAll('body > main .aw-img')).filter(i => getComputedStyle(i).display === 'none').length }))()`);
-    const ok = await page.waitFor(shown, { timeout: 8000 });
-    const loadFired = await page.evaluate(`document.readyState === 'complete'`);
-    await page.close();
-    if (loadFired) throw new Error("the stalled logos didn't hold 'load' back: this check tests nothing");
-    if (!early.hidden) throw new Error("pictures were not hidden before layout: the grid hides nothing (or layout ran)");
-    if (!ok) throw new Error("pictures never shown: the fallback didn't fire without 'load'");
-    return true;
+    try {
+      await page.setViewport(390, 844, true);
+      await browser.send("Emulation.setScriptExecutionDisabled", { value: true }, page.sessionId);
+      await page.goto(BASE_URL + "/archive/");
+      const result = await page.evaluate(`(() => {
+        const grid = document.querySelector('#archGrid');
+        const images = [...grid.querySelectorAll('.arch-img')];
+        return {
+          count: images.length,
+          hidden: images.filter(image => getComputedStyle(image).display === 'none').length,
+          ready: grid.classList.contains('aw-ready')
+        };
+      })()`);
+      if (result.ready) throw new Error("Archive layout ran despite disabling scripts");
+      if (result.count < 40 || result.hidden) {
+        throw new Error(`${result.hidden} of ${result.count} Archive images hidden without scripts`);
+      }
+      return true;
+    } finally {
+      await page.close();
+    }
   });
 
   // ── Zoom (100 -> 180% in 20% steps) in every fullscreen viewer ──
