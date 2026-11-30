@@ -65,7 +65,7 @@
   </div>
 
   {{/* ── GRID ── */}}
-  <div class="arch-grid" id="archGrid">
+  <div class="arch-grid aw-grid" id="archGrid">
     {{ range $i, $it := $sorted }}
     <div class="arch-item"
          data-idx="{{ $i }}"
@@ -73,7 +73,7 @@
          data-cat="{{ $it.page.Params.category }}"
          data-img="{{ $it.page.Params.image }}"
 >
-      <img class="arch-img" src="{{ partial "img-url.html" (dict "src" $it.page.Params.image "width" 800) }}" alt="{{ (printf "Archive photograph, %s, %v" (index $catLabels $it.page.Params.category | default $it.page.Params.category) $it.year) }}" loading="lazy"{{ partial "imgdims.html" $it.page.Params.image }}>
+      <img class="arch-img aw-img" src="{{ partial "img-url.html" (dict "src" $it.page.Params.image "width" 800) }}" alt="{{ (printf "Archive photograph, %s, %v" (index $catLabels $it.page.Params.category | default $it.page.Params.category) $it.year) }}" loading="lazy"{{ partial "imgdims.html" $it.page.Params.image }}>
     </div>
     {{ end }}
   </div>
@@ -618,7 +618,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const V_EXTRA = mobile ? 40 : 50;   /* random extra on top of V_MIN */
 
     const vis = items.filter(it => !it.classList.contains('arch-off'));
-    if (!vis.length) { grid.style.height = '300px'; return; }
+    if (!vis.length) {
+      grid.style.height = '300px';
+      grid.classList.add('aw-ready');
+      return;
+    }
 
     const usableW = W - PAD_L - PAD_R;
     const colW    = usableW / NCOLS;
@@ -667,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     grid.style.height = (Math.max(...bots) + 220) + 'px';
+    grid.classList.add('aw-ready');
   }
 
   let loaded = 0;
