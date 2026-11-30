@@ -1088,27 +1088,30 @@ async function main() {
         // to line up rather than sampling once.
         const measure = `(() => {
           const real = Array.from(document.querySelectorAll('body > main img')).filter(i => i.getBoundingClientRect().width > 0);
-          const copy = Array.from(document.querySelectorAll('#siteMirrorBleedCore img'));
-          // the copy holds header + main + footer, so match from the end backwards over main's images
-          const n = Math.min(real.length, 12);
-          let worst = 0;
-          const mainImgsInCopy = Array.from(document.querySelectorAll('#siteMirrorBleedCore main img')).filter(i => i.getBoundingClientRect().width > 0);
-          for (let i = 0; i < Math.min(n, mainImgsInCopy.length); i++) {
-            const a = real[i].getBoundingClientRect(), c = mainImgsInCopy[i].getBoundingClientRect();
+          const copies = Array.from(document.querySelectorAll('#siteMirrorBleedCore main img')).filter(i => i.getBoundingClientRect().width > 0);
+          let worst = 0, compared = 0;
+          for (let i = 0; i < Math.min(real.length, copies.length) && compared < 12; i++) {
+            // Keep each image paired with its own copy. A waiting Archive image is
+            // scaled by the reveal effect while its fog copy uses its layout size.
+            if (real[i].matches('.arch-img.reveal-item') &&
+                (!real[i].classList.contains('revealed') || real[i].getAnimations().length)) continue;
+            const a = real[i].getBoundingClientRect(), c = copies[i].getBoundingClientRect();
             worst = Math.max(worst, Math.abs(a.left - c.left), Math.abs(a.top - (c.top - 3)));
+            compared++;
           }
-          return { worst, compared: Math.min(n, mainImgsInCopy.length) };
+          return { worst, compared };
         })()`;
         let m = null;
         const deadline = Date.now() + 9000;
         while (Date.now() < deadline) {
           m = await page.evaluate(measure);
-          if (m && m.worst <= 4) break;
+          if (m && m.worst <= 4 && (path !== "/archive/" || m.compared > 0)) break;
           await new Promise((r) => setTimeout(r, 500));
         }
         const pinned = await page.evaluate(`Array.from(document.querySelectorAll('#siteMirrorBleedCore *, #siteMirrorBleed *, #siteMirrorBleedDark *')).filter(n => { const cs = getComputedStyle(n); return (cs.position === 'fixed' || cs.position === 'sticky') && cs.visibility !== 'hidden'; }).length`);
         const overflow = await page.evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
         await page.close();
+        if (path === "/archive/" && !m?.compared) throw new Error("no settled Archive image could be compared with its smudge copy");
         if (m && m.compared > 0 && m.worst > 4) throw new Error(`smudge copy is ${Math.round(m.worst)}px off the real page (compared ${m.compared} images)`);
         if (pinned > 0) throw new Error(`${pinned} fixed/sticky element(s) visible inside the smudge copies (they'd sit in the wrong place)`);
         if (overflow > 1) throw new Error(`page overflows the screen sideways by ${overflow}px`);
