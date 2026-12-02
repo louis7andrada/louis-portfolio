@@ -338,7 +338,8 @@
 
   /* Final stage: whichever logo is active morphs away (bigger blur/scale,
      slower) as the door dissolves underneath it, instead of a flat fade */
-  #intro-door.dissolving .intro-logo-img.active {
+  #intro-door.dissolving .intro-logo-img.active,
+  #intro-door.to-black .intro-logo-img.active { /* to-black: the same, but the door stays (the full screen screen follows) */
     transition: opacity calc(1.1s / var(--ds, 1)) ease, transform calc(1.1s / var(--ds, 1)) ease, filter calc(1.1s / var(--ds, 1)) ease;
     opacity: 0;
     transform: translate(-50%, -50%) scale(1.18);
@@ -739,6 +740,26 @@ document.addEventListener("DOMContentLoaded", () => {
       function dissolve() {
         if (dissolved) return;
         dissolved = true;
+        // The full screen screen (fullscreen-invite.html, Louis #14663): when it is due, the last logo fades but the door
+        // stays black, and the black screen takes over from it; the header logo and the page wait until the black lifts.
+        let due = false;
+        try { due = !!(window.fsInviteDue && window.fsInviteDue()); } catch (e) {}
+        if (due) {
+          door.classList.add("to-black");
+          later(() => {
+            let shown = false;
+            try {
+              shown = window.fsInviteStage((lift) => {
+                startHeaderLogoSequence();
+                setTimeout(playFirstVisitReveal, lift);
+              });
+            } catch (e) {}
+            door.style.display = "none";
+            storageSet("intro-seen", "1");
+            if (!shown) { startHeaderLogoSequence(); playFirstVisitReveal(); }
+          }, DISSOLVE_TRANSITION);
+          return;
+        }
         door.classList.add("dissolving");
         // Start the header logo's reveal as soon as the door begins
         // fading, so it appears a bit earlier — overlapping with the

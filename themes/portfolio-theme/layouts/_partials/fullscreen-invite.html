@@ -1,32 +1,49 @@
 {{- /*
-  THE FULL SCREEN INVITATION (Louis, council #13605, #13610, Nov 27 2026): the first time in a browser session that a visitor
-  opens the 404 door (the nine squares, or the door game's last stage), a small foggy message appears once the door and the logo
-  door have gone: "This website looks best in full screen. Press here to activate full screen."
-  - Where: in the top right quarter of the screen, close to the centre but not on it; on phones, in the middle.
-  - It covers nothing else: the page scrolls and clicks as usual underneath.
-  - It goes, dissolving like fog: when it's pressed (and then asks the browser for full screen), on any click anywhere else, or by
-    itself after 11 seconds. Scrolling alone leaves it. No cross, no checkmark (Louis #13610).
+  THE FULL SCREEN SCREEN (Louis, council #13605, #13610, Nov 27 2026; made a screen of its own, #14663, Dec 2 2026): the first
+  time in a browser session that a visitor opens the 404 door (the nine squares, or the door game's last stage), once the names
+  and images of the logo door have played, the last one fades and the screen stays black: nothing but the message in the middle,
+  fading in like fog: "This website looks best in full screen. Click here if you want to turn on full screen, or just wait."
+  Louis #14684: "it's literally picking the animation that currently exists for the fullscreen warning ... it's the same thing
+  it's just fullscreen and the background is black ... and it stays one second lower as an animation": the old box's fog in
+  (1.6 s) and out (1.4 s), each one second slower, and larger text.
+  - Click on the message: the browser is asked for full screen. A click anywhere else, Escape, or waiting (HOLD after the message
+    has arrived) goes on without it. Either way the message dissolves, then the black lifts into the page the visitor asked for;
+    the header logo and the page's own fog-in start only then (header.html), so nothing of the page shows before.
+  - Louis (#14663): "make it one second slow slower right now it's too fast ... to give the person more time to decide": HOLD is
+    4 s (Aster's 3 s, one more).
+  - Without the logo door (it already played this session, or the door opened in place), the black fades in over the page first.
   - Once per browser session: a session cookie "fs-invite" (no expiry, shared by the faces, like "door-session") and
-    sessionStorage. Browsers that can't put a page in full screen (iPhones) never see it.
+    sessionStorage. Browsers that can't put a page in full screen (iPhones) never see it: their door goes straight to the page.
   - Full screen asked for by a page ends when the visitor goes to another page (every browser does this); only full screen
     the visitor turns on themselves (F11) lasts. Louis chose the button anyway (council #13608, #13610).
-  The door queues it (wall.html, fsInviteQueue); this script shows it.
+  The door queues it (wall.html, fsInviteQueue); the logo door hands over to it (header.html, fsInviteDue/fsInviteStage).
 */ -}}
 {{- if site.Params.wall -}}
 <style>
-  #fsInvite { position: fixed; z-index: 2147483000; left: 62%; top: 34%; transform: translate(-50%, -50%);
-    width: max-content; max-width: min(22rem, calc(100vw - 48px)); box-sizing: border-box; padding: 1.1rem 1.4rem; border: 0; border-radius: 18px; cursor: pointer;
-    font: 13px/1.6 'AndradaMono', 'Courier New', Courier, monospace; letter-spacing: .04em; text-align: center; color: #d8d8d8;
-    background: rgba(12, 12, 12, 0.5); -webkit-backdrop-filter: blur(18px) brightness(0.6); backdrop-filter: blur(18px) brightness(0.6);
-    box-shadow: 0 0 48px 24px rgba(12, 12, 12, 0.45);
-    opacity: 0; filter: blur(14px); transition: opacity 1.6s ease, filter 1.6s ease; }
-  #fsInvite.fs-shown { opacity: 1; filter: blur(0); }
-  #fsInvite.fs-gone { opacity: 0; filter: blur(24px); transition: opacity 1.4s ease, filter 1.4s ease; pointer-events: none; }
-  #fsInvite span { display: block; }
-  #fsInvite span + span { margin-top: .35em; color: #9a9a9a; }
-  #fsInvite:focus-visible { outline: 1px solid #6a6a6a; outline-offset: 4px; }
-  @media (max-width: 640px) { #fsInvite { left: 50%; top: 50%; } }
-  @media (prefers-reduced-motion: reduce) { #fsInvite, #fsInvite.fs-gone { transition: opacity .4s ease; filter: none; } }
+  /* The black screen: the logo door's own colour, above everything, the message alone in its middle. */
+  #fsInvite { position: fixed; inset: 0; z-index: 2147483000; background: #0c0c0c; display: flex; align-items: center; justify-content: center;
+    padding: 24px; box-sizing: border-box; opacity: 1; transition: opacity 1.8s ease; }
+  #fsInvite.fs-from-page { opacity: 0; }           /* no logo door before it: the black fades in over the page */
+  #fsInvite.fs-lift { opacity: 0; pointer-events: none; }
+  #fsInviteMsg { max-width: min(30rem, 100%); padding: 1.2rem 1.6rem; border: 0; border-radius: 18px; background: none; cursor: pointer;
+    font: 17px/1.7 'AndradaMono', 'Courier New', Courier, monospace; letter-spacing: .04em; text-align: center; color: #d8d8d8;
+    opacity: 0; filter: blur(14px); transition: opacity 2.6s ease, filter 2.6s ease; }
+  #fsInvite.fs-shown #fsInviteMsg { opacity: 1; filter: blur(0); }
+  #fsInvite.fs-gone #fsInviteMsg { opacity: 0; filter: blur(24px); transition: opacity 2.4s ease, filter 2.4s ease; }
+  /* The eye at the bottom (#14730): Louis's own chalk drawing (council #14727, #14735: "I like the texture"), /logo-sm/eye.png, white on transparent and his handmade ᛃᚨ under
+     the words (#14713, #14724), both white with the fog, coming and going with the message. */
+  #fsInviteEye { position: absolute; left: 50%; bottom: 28px; width: 32px; height: auto; transform: translateX(-50%); overflow: visible;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.25)); opacity: 0; transition: opacity 2.6s ease; }
+  #fsInvite.fs-shown #fsInviteEye { opacity: 1; }
+  #fsInvite.fs-gone #fsInviteEye { opacity: 0; transition: opacity 2.4s ease; }
+  #fsInviteMsg img { display: block; height: 40px; width: auto; margin: 1.6rem auto 0;
+    filter: invert(1) drop-shadow(0 0 4px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(255,255,255,.28)) drop-shadow(0 8px 30px rgba(255,255,255,.14)); }
+  #fsInviteMsg span { display: block; }
+  @media (max-width: 640px) { #fsInviteMsg { font-size: 15px; } #fsInviteMsg img { height: 34px; } #fsInviteEye { width: 28px; bottom: 24px; } } /* Louis #14730: a tiny bit smaller on phones */
+  #fsInviteMsg span + span { margin-top: .5em; color: #9a9a9a; }
+  #fsInviteMsg:focus { outline: none; }
+  #fsInviteMsg:focus-visible { outline: 1px solid #6a6a6a; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { #fsInvite, #fsInviteMsg, #fsInvite.fs-gone #fsInviteMsg, #fsInviteEye, #fsInvite.fs-gone #fsInviteEye { transition: opacity .4s ease; filter: none; } }
 </style>
 <script>
 (function () {
@@ -63,33 +80,61 @@
     var d = document.getElementById("intro-door");
     return !d || getComputedStyle(d).display === "none";
   }
+  // Timings (ms), slower than the old box (Louis #14663). Reduced motion: short fades, the same wait.
+  var still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var BLACK_IN = still ? 400 : 1800, MSG_IN = still ? 400 : 2600, HOLD = 4000, MSG_OUT = still ? 400 : 2400, LIFT = still ? 400 : 1800;
   var handled = false;
-  function show() {
-    if (handled || get() !== "pending") return;
+  function due() { return !handled && get() === "pending" && !!request && !!enabled && !inFullscreen(); }
+  // The black screen. fromDoor: the logo door is black under it already, so it starts opaque; else it fades in over the page.
+  // onLift(ms) is called as the black starts lifting, with how long the lift takes. Returns false if there's nothing to show.
+  function stage(fromDoor, onLift) {
+    if (handled || get() !== "pending") return false;
     handled = true;
     set("shown");
-    if (!request || !enabled || inFullscreen()) return;
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "fsInvite";
-    b.innerHTML = "<span>This website looks best in full screen.</span><span>Press here to activate full screen.</span>";
-    document.body.appendChild(b);
+    if (!request || !enabled || inFullscreen()) return false;
+    var o = document.createElement("div"), b = document.createElement("button");
+    o.id = "fsInvite";
+    if (!fromDoor) o.className = "fs-from-page";
+    b.type = "button"; b.id = "fsInviteMsg";
+    b.innerHTML = "<span>This website looks best in full screen.</span><span>Click here if you want to turn on full screen,</span><span>or just wait.</span><img src=\"/logo-sm/lalogo.png\" alt=\"\">";
+    o.innerHTML = '<img id="fsInviteEye" src="/logo-sm/eye.png" alt="">'; // Louis's own drawing (#14727, #14735), its dark background taken out
+    o.appendChild(b);
+    document.body.appendChild(o);
     var gone = false, timer;
-    function dissolve() {
+    function go() { // the message dissolves, then the black lifts into the page
       if (gone) return; gone = true; clearTimeout(timer);
-      document.removeEventListener("click", elsewhere, true);
-      b.classList.add("fs-gone");
-      setTimeout(function () { b.remove(); }, 1500);
+      document.removeEventListener("keydown", key, true);
+      o.classList.add("fs-gone");
+      setTimeout(function () {
+        o.classList.add("fs-lift");
+        try { if (onLift) onLift(LIFT); } catch (e) {}
+        setTimeout(function () { o.remove(); }, LIFT + 100);
+      }, Math.round(MSG_OUT * 0.6)); // the black starts lifting while the last of the message is still dissolving
     }
-    function elsewhere(e) { if (!b.contains(e.target)) dissolve(); }
-    b.addEventListener("click", function () {
+    function key(e) { if (e.key === "Escape") go(); }
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
       if (gone) return;
-      try { var p = request.call(root); if (p && p.catch) p.catch(function () {}); } catch (e) {} // refused: it just dissolves
-      dissolve();
+      try { var p = request.call(root); if (p && p.catch) p.catch(function () {}); } catch (e2) {} // refused: it just goes on
+      go();
     });
-    document.addEventListener("click", elsewhere, true);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.add("fs-shown"); }); });
-    timer = setTimeout(dissolve, 11000);
+    o.addEventListener("click", function () { go(); }); // anywhere else on the black: on without full screen
+    document.addEventListener("keydown", key, true);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      o.classList.remove("fs-from-page");
+      setTimeout(function () {
+        if (gone) return; // already clicked away or Escaped before the message came (Ilo, PR #44)
+        o.classList.add("fs-shown");
+        try { b.focus({ preventScroll: true }); } catch (e) {}
+        timer = setTimeout(go, MSG_IN + HOLD);
+      }, fromDoor ? 0 : BLACK_IN);
+    }); });
+    return true;
   }
+  // The logo door (header.html) asks, as its last logo starts fading, whether to end in the black screen instead of the page.
+  window.fsInviteDue = due;
+  window.fsInviteStage = function (onLift) { return stage(true, onLift); };
+  function show() { stage(false, null); }
   var tries = 0;
   function wait() { // the door may still stand, or the logo door still play: look again until both have gone
     if (get() !== "pending") return;
