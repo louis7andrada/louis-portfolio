@@ -53,11 +53,11 @@
           <button class="book-page-toggle">Single page</button>
         {{ end }}
         {{ with .Params.availability }}<p>{{ . }}</p>{{ end }}
-        {{ if and (eq .Params.availability "Available") (isset .Params "price") }}
-          <p>$ {{ .Params.price }}</p>
+        {{ if eq .Params.availability "Available" }}
+          <p>$0.00 &mdash; Free to collect</p>
         {{ end }}
         {{ if eq .Params.availability "Available" }}
-          <a href="/inquiry/?add={{ .Params.id }}" class="sp-purchase">Purchase Book</a>
+          <a href="/inquiry/?add={{ .Params.id }}" class="sp-purchase">Request Book</a>
         {{ end }}
       </div>
     </div>

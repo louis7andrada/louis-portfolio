@@ -12,7 +12,7 @@
   <!-- ① DOOR -->
   <div class="inq-door" id="inqDoor">
     <div class="inq-door-row">
-      <button class="inq-door-opt" data-section="purchase">Purchase</button>
+      <button class="inq-door-opt" data-section="purchase">Collect</button>
       <button class="inq-door-opt" data-section="commission">Commission</button>
       <button class="inq-door-opt" data-section="contact">Contact</button>
     </div>
@@ -22,7 +22,7 @@
   <div class="inq-active" id="inqActive">
 
     <nav class="inq-mob-tabs" id="inqMobTabs">
-      <button class="inq-mob-tab" data-section="purchase">Purchase</button>
+      <button class="inq-mob-tab" data-section="purchase">Collect</button>
       <span class="inq-mob-sep">|</span>
       <button class="inq-mob-tab" data-section="commission">Commission</button>
       <span class="inq-mob-sep">|</span>
@@ -40,8 +40,8 @@
 
         <!-- PURCHASE -->
         <div class="inq-panel" id="panel-purchase">
-          <h2 class="inq-ptitle">Buy or License Existing Work</h2>
-          <p class="inq-pdesc">Choose one or more works. The paintings for sale are listed; for anything else on the site (a photograph, a track, a book, a vestment), name it under “Not listed?”. Once you send the form, I’ll reach out with the details, prices and next steps.</p>
+          <h2 class="inq-ptitle">Collect or License Existing Work</h2>
+          <p class="inq-pdesc">Available works are free to collect. Choose a listed work or name it under “Not listed?”. Payment is optional, and a trade is welcome. I’ll be in touch to discuss the details.</p>
           <div id="purchaseSuccessMessage" class="inq-success hidden">Thank you — your request has been sent. I’ll be in touch soon.</div>
           <div id="purchaseErrorMessage" class="inq-error hidden">Something went wrong sending your request. Please check your information and try again.</div>
           <form id="purchaseForm">
@@ -81,7 +81,7 @@
             <button type="button"
         class="inq-mobile-submit"
         data-target="purchaseForm">
-  Submit Purchase Request
+  Submit Collection Request
 </button>
           </form>
         </div>
@@ -89,7 +89,7 @@
         <!-- COMMISSION -->
         <div class="inq-panel" id="panel-commission">
           <h2 class="inq-ptitle">Commission or Hire</h2>
-          <p class="inq-pdesc">Tell me what you have in mind and I’ll reach out with more information.<br><span class="inq-note">* For artistic work, the final composition, style and direction are mine. Requests for specific styles, replicas, or control over the creative process will not be accepted.</span></p>
+          <p class="inq-pdesc">Tell me about your project. I take on commissions that resonate with me. Payment is optional, and a trade is welcome.<br><span class="inq-note">* For artistic work, the final composition, style and direction are mine. Requests for specific styles, replicas, or control over the creative process will not be accepted.</span></p>
           <div id="commissionSuccessMessage" class="inq-success hidden">Thank you — your request has been sent. I’ll be in touch soon.</div>
           <div id="commissionErrorMessage" class="inq-error hidden">Something went wrong sending your request. Please check your information and try again.</div>
           <form id="commissionForm">
@@ -128,8 +128,8 @@
             <div class="inq-two-col inq-grow">
               <div class="inq-flex-col">
                 <div class="inq-sub-block">
-                  <p class="inq-col-head">Budget or rate*</p>
-                  <div class="inq-indent"><input type="text" name="commissionBudget" placeholder="Your budget range, or the rate you have in mind" class="inq-field" required></div>
+                  <p class="inq-col-head">Payment or trade (optional)</p>
+                  <div class="inq-indent"><input type="text" name="commissionBudget" placeholder="Optional payment amount or trade proposal" class="inq-field"></div>
                 </div>
                 <div class="inq-sub-block">
                   <p class="inq-col-head">Your idea</p>
@@ -784,7 +784,7 @@ html.dark #artworkSelectorModal input::placeholder {
 document.addEventListener("DOMContentLoaded", function() {
 
   var SECTIONS = {
-    purchase:   { label: "PURCHASE",   submit: "Submit Purchase Request" },
+    purchase:   { label: "COLLECT",   submit: "Submit Collection Request" },
     commission: { label: "COMMISSION", submit: "Submit Commission Request" },
     contact:    { label: "CONTACT",    submit: "Send Message" }
   };

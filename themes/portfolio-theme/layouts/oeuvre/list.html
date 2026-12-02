@@ -74,7 +74,6 @@
        data-medium="{{ $page.Params.medium }}"
        data-description="{{ $page.Params.description }}"
        data-availability="{{ $page.Params.availability }}"
-       data-price="{{ $page.Params.price }}"
        data-page-mode="{{ $page.Params.pageMode | default "spread" }}"
        data-default-page-view="{{ $page.Params.defaultPageView | default "two" }}"
        data-page-count="{{ $page.Params.pageCount }}"
@@ -121,7 +120,7 @@
           <button class="book-page-toggle" id="bookModalToggle">Single page</button>
           <p id="bookModalAvailability"></p>
           <p id="bookModalPrice"></p>
-          <a href="#" class="sp-purchase" id="bookModalPurchase">Purchase Book</a>
+          <a href="#" class="sp-purchase" id="bookModalPurchase">Request Book</a>
         </div>
       </div>
 
@@ -455,8 +454,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (modalToggle) modalToggle.style.display = (d.pageMode === "single") ? "none" : "";
 
-    const priceOk = d.availability === "Available" && d.price;
-    setModalField("bookModalPrice", priceOk ? d.price : "", "$ ");
+    const priceOk = d.availability === "Available";
+    setModalField("bookModalPrice", priceOk ? "$0.00 — Free to collect" : "");
 
     const purchase = document.getElementById("bookModalPurchase");
     if (d.availability === "Available") {

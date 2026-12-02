@@ -938,7 +938,7 @@ async function main() {
       submit: `document.querySelector('body > main #purchaseForm').requestSubmit()`,
       success: `!!document.querySelector('body > main .inq-submit-success')`,
       error: ERR("body > main .inq-error") },
-    { name: "Inquiry: commission", recaptcha: true, path: "/inquiry/",
+    { name: "Inquiry: commission without a payment offer", recaptcha: true, path: "/inquiry/",
       fill: `var f = document.querySelector('body > main #commissionForm');
         f.querySelector('[name="commissionName"]').value = 'Automated Test';
         f.querySelector('[name="commissionEmail"]').value = 'automated-test@example.invalid';
@@ -946,7 +946,6 @@ async function main() {
         f.querySelector('[name="commissionCity"]').value = 'Testville';
         f.querySelector('[name="commissionCountry"]').value = 'Testland';
         f.querySelector('[name="commissionSize"]').value = '24x36';
-        f.querySelector('[name="commissionBudget"]').value = 'Test budget';
         f.querySelector('input[name="commissionType[]"][value="canvas"]').click();`,
       submit: `document.querySelector('body > main #commissionForm').requestSubmit()`,
       success: `!!document.querySelector('body > main .inq-submit-success')`,

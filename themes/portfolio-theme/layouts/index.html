@@ -28,7 +28,6 @@
          data-medium="{{ .Params.medium }}"
          data-size="{{ .Params.size }}"
          data-availability="{{ .Params.availability }}"
-         data-price="{{ .Params.price }}"
          data-image="{{ .Params.image }}"
          data-id="{{ .Params.id }}"
          data-collection="{{ if reflect.IsSlice .Params.collection }}{{ delimit .Params.collection "," }}{{ else }}{{ .Params.collection }}{{ end }}">
@@ -163,7 +162,6 @@
        data-medium="{{ $page.Params.medium }}"
        data-size="{{ $page.Params.size }}"
        data-availability="{{ $page.Params.availability }}"
-       data-price="{{ $page.Params.price }}"
        data-image="{{ $page.Params.image }}"
        data-id="{{ $page.Params.id }}">
       <img src="{{ partial "img-url.html" (dict "src" $page.Params.image "width" 800) }}" alt="{{ $page.Title }}" class="aw-img" loading="lazy"{{ partial "imgdims.html" $page.Params.image }} />
@@ -260,7 +258,7 @@
         <div class="sp-info-bottom">
           <p id="arwAvailability"></p>
           <p id="arwPrice"></p>
-          <a href="#" class="sp-purchase" id="arwPurchase">Purchase Artwork</a>
+          <a href="#" class="sp-purchase" id="arwPurchase">Request Artwork</a>
         </div>
       </div>
 
@@ -894,7 +892,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setField(arwColl, formatCollection(d.collection));
     setField(arwComment, d.comment);
     setField(arwAvail, d.availability);
-    if (d.availability === 'Available' && d.price) { arwPrice.textContent = '$' + Number(d.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD'; arwPrice.style.display = ''; }
+    if (d.availability === 'Available') { arwPrice.textContent = '$0.00 — Free to collect'; arwPrice.style.display = ''; }
     else { arwPrice.style.display = 'none'; }
     if (d.availability === 'Available') { arwPurch.href = '/inquiry/?add=' + (d.id || ''); arwPurch.style.display = ''; }
     else { arwPurch.style.display = 'none'; }
