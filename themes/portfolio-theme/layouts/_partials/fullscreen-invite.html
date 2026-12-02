@@ -30,11 +30,20 @@
     opacity: 0; filter: blur(14px); transition: opacity 2.6s ease, filter 2.6s ease; }
   #fsInvite.fs-shown #fsInviteMsg { opacity: 1; filter: blur(0); }
   #fsInvite.fs-gone #fsInviteMsg { opacity: 0; filter: blur(24px); transition: opacity 2.4s ease, filter 2.4s ease; }
+  /* The eye at the bottom (#14730; Louis's drawing, council #14727: a wide diamond, a filled one inside) and his handmade ᛃᚨ under
+     the words (#14713, #14724), both white with the fog, coming and going with the message. */
+  #fsInviteEye { position: absolute; left: 50%; bottom: 28px; width: 32px; height: auto; transform: translateX(-50%); overflow: visible;
+    filter: drop-shadow(0 0 2px rgba(255,255,255,.5)) drop-shadow(0 0 10px rgba(255,255,255,.22)); opacity: 0; transition: opacity 2.6s ease; }
+  #fsInvite.fs-shown #fsInviteEye { opacity: 1; }
+  #fsInvite.fs-gone #fsInviteEye { opacity: 0; transition: opacity 2.4s ease; }
+  #fsInviteMsg img { display: block; height: 40px; width: auto; margin: 1.6rem auto 0;
+    filter: invert(1) drop-shadow(0 0 4px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(255,255,255,.28)) drop-shadow(0 8px 30px rgba(255,255,255,.14)); }
   #fsInviteMsg span { display: block; }
+  @media (max-width: 640px) { #fsInviteMsg { font-size: 15px; } #fsInviteMsg img { height: 34px; } #fsInviteEye { width: 28px; bottom: 24px; } } /* Louis #14730: a tiny bit smaller on phones */
   #fsInviteMsg span + span { margin-top: .5em; color: #9a9a9a; }
   #fsInviteMsg:focus { outline: none; }
   #fsInviteMsg:focus-visible { outline: 1px solid #6a6a6a; outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { #fsInvite, #fsInviteMsg, #fsInvite.fs-gone #fsInviteMsg { transition: opacity .4s ease; filter: none; } }
+  @media (prefers-reduced-motion: reduce) { #fsInvite, #fsInviteMsg, #fsInvite.fs-gone #fsInviteMsg, #fsInviteEye, #fsInvite.fs-gone #fsInviteEye { transition: opacity .4s ease; filter: none; } }
 </style>
 <script>
 (function () {
@@ -87,7 +96,9 @@
     o.id = "fsInvite";
     if (!fromDoor) o.className = "fs-from-page";
     b.type = "button"; b.id = "fsInviteMsg";
-    b.innerHTML = "<span>This website looks best in full screen.</span><span>Click here if you want to turn on full screen,</span><span>or just wait.</span>";
+    b.innerHTML = "<span>This website looks best in full screen.</span><span>Click here if you want to turn on full screen,</span><span>or just wait.</span><img src=\"/logo-sm/lalogo.png\" alt=\"\">";
+    o.innerHTML = '<svg id="fsInviteEye" viewBox="0 0 100 54" aria-hidden="true" fill="none" stroke="#f0f0f0" stroke-linejoin="miter" stroke-miterlimit="10">'
+      + '<path d="M2 27 L50 2 L98 27 L50 52 Z" stroke-width="3.5"/><path d="M30 27 L50 16 L70 27 L50 38 Z" fill="#f0f0f0" stroke="none"/></svg>';
     o.appendChild(b);
     document.body.appendChild(o);
     var gone = false, timer;
