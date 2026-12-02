@@ -127,7 +127,7 @@
 <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
   <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">{{ partial "control-mark.html" "close" }}</button>
   <img id="lightbox-img" src="" alt="" class="lightbox-img" onclick="event.stopPropagation()" />
-  <div id="rotateHint" class="rotate-hint" onclick="event.stopPropagation(); toggleRotate();">Rotate image &#x27F3;</div>
+  <div id="rotateHint" class="rotate-hint" onclick="event.stopPropagation(); toggleRotate();">Rotate image {{ partial "control-mark.html" "rotate" }}</div>
 </div>
 
 <style>
