@@ -441,21 +441,17 @@ html.dark .artwork-filter-overlay { background: var(--glass-overlay); backdrop-f
    ══════════════════════════════════════════ */
 .arw-modal {
   position: fixed; inset: 0; z-index: 200;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.9s ease;
 }
-.arw-modal.open { opacity: 1; pointer-events: all; }
+.arw-modal.open { pointer-events: all; }
 .arw-modal-bg {
   position: absolute; inset: 0; cursor: pointer;
   background: rgba(240,240,240,0.55);
-  backdrop-filter: blur(26px) saturate(1.1);
-  -webkit-backdrop-filter: blur(26px) saturate(1.1);
+  --work-popup-filter: blur(26px) saturate(1.1);
 }
 html.dark .arw-modal-bg {
   background: var(--glass-modal-soft);
-  backdrop-filter: blur(26px) brightness(0.55);
-  -webkit-backdrop-filter: blur(26px) brightness(0.55);
+  --work-popup-filter: blur(26px) brightness(0.55);
 }
 .arw-close {
   position: fixed; top: 20px; right: 24px; z-index: 280;
@@ -467,11 +463,7 @@ html.dark .arw-modal-bg {
 .arw-close:hover { opacity: 1; }
 .arw-modal-pane {
   position: absolute; inset: 0; z-index: 1;
-  transform: scale(0.94);
-  filter: blur(8px);
-  transition: transform 0.9s ease, filter 0.9s ease;
 }
-.arw-modal.open .arw-modal-pane { transform: scale(1); filter: blur(0px); }
 .arw-sp-row { position: relative; width: 100%; height: 100%; }
 .arw-modal-pane .sp-img-wrap {
   position: absolute; top: 50%; left: 34%;
