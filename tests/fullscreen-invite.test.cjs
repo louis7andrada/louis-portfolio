@@ -69,11 +69,14 @@ test.run(); test.run();
 assert.ok(liftMs > 0);
 test.run(700);
 assert.equal(test.screens.length, 1, 'the poll does not show it twice');
-// Waiting: the message goes by itself after it has arrived and held 4 s; no full screen.
+// Waiting: the message goes by itself after it has arrived and held 6 s; no full screen.
 test = setup('pending', 'pending');
 test.window.fsInviteStage(() => {});
 test.run(0);
-test.run();
+assert.equal(test.gone(), 0);
+test.run(6600);
+assert.equal(test.gone(), 0);
+test.run(8600);
 assert.equal(test.gone(), 1);
 assert.equal(test.asked(), 0);
 // Escape (or a click on the black) before the message has come: it goes, and the late entrance doesn't bring it back (Ilo, PR #44).
