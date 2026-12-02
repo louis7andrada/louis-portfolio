@@ -113,6 +113,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       o.classList.remove("fs-from-page");
       setTimeout(function () {
+        if (gone) return; // already clicked away or Escaped before the message came (Ilo, PR #44)
         o.classList.add("fs-shown");
         try { b.focus({ preventScroll: true }); } catch (e) {}
         timer = setTimeout(go, MSG_IN + HOLD);

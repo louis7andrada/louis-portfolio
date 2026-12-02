@@ -76,4 +76,15 @@ test.run(0);
 test.run();
 assert.equal(test.gone(), 1);
 assert.equal(test.asked(), 0);
+// Escape (or a click on the black) before the message has come: it goes, and the late entrance doesn't bring it back (Ilo, PR #44).
+test = setup('pending', 'pending');
+let focused = 0;
+test.window.fsInviteStage(() => {});
+test.screens[0].children[0].focus = () => { focused++; };
+test.events.get('keydown')({ key: 'Escape' });
+assert.equal(test.gone(), 1);
+test.run(); test.run(); test.run();
+assert.equal(test.screens[0].classes.has('fs-shown'), false);
+assert.equal(focused, 0);
+assert.equal(test.gone(), 1);
 console.log('fullscreen screen: all checks passed');
