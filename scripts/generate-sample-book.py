@@ -272,7 +272,7 @@ year: {year}
 size: "{'11 x 8 in' if orientation == 'horizontal' else '5 x 8.5 in'}"
 medium: "Graphite and ink on paper"
 availability: "Available"
-price: 45
+price: 0
 description: "A placeholder sketchbook used to test the page-turn viewer end-to-end before real photography is dropped in."
 pageCount: {n}
 framesPerFlip: {frames_per_flip}

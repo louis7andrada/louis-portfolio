@@ -67,13 +67,13 @@
   },
   {{ end }}"isPartOf": {
     "@id": "{{ site.BaseURL }}#website"
-  }{{ if .Params.price }},
+  }{{ if eq .Params.availability "Available" }},
   "offers": {
     "@type": "Offer",
-    "price": "{{ .Params.price }}",
+    "price": 0,
     "priceCurrency": "USD",
     "url": "{{ partial "canonical.html" . }}",
-    "availability": "https://schema.org/{{ if eq .Params.availability "Available" }}InStock{{ else }}OutOfStock{{ end }}",
+    "availability": "https://schema.org/InStock",
     "seller": {
       "@type": "Person",
       "@id": "{{ $person }}",

@@ -226,9 +226,12 @@ and `private/`. Everything inside `static/` is published on the website, so
 private things go in `private/` (not published, not committed). The font
 source files live in `font-source/`, which is not published either.
 
-# Prices
+# Collecting work
 
-Prices come from each artwork's `price:` field and are shown as `$1,234.50 USD`.
+Set `availability: Available` to offer a work for collection. Available works
+display `$0.00` and “Free to collect”; unavailable works do not show a price
+or collection offer. Keep any existing `price:` field at zero. The inquiry
+form welcomes voluntary payment or trade.
 
 # Images and thumbnails
 
