@@ -89,7 +89,7 @@
 <div class="arch-popup" id="archPopup">
   <div class="arch-popup-bg" id="archPopupBg"></div>
   <div class="arch-popup-pane">
-    <button class="arch-popup-x" id="archPopupX">&times;</button>
+    <button class="arch-popup-x" id="archPopupX" aria-label="Close">{{ partial "control-mark.html" "close" }}</button>
     <div class="arch-popup-img-col">
       <img class="arch-popup-img" id="archPopupImg" src="" alt="">
     </div>
@@ -747,8 +747,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ═══════════════════════════════════════════
      POPUP
      ═══════════════════════════════════════════ */
-  const leftArrowSVG  = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1.2"/><polyline points="12,1 5,5 12,9" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  const rightArrowSVG = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.2"/><polyline points="24,1 31,5 24,9" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const leftArrowSVG  = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="12.3,1.2 4.9,5.1 11.8,8.8" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const rightArrowSVG = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="23.8,1.1 31.2,4.9 24.2,9" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
   const prevBtn = document.getElementById('archPrevBtn');
   const nextBtn = document.getElementById('archNextBtn');

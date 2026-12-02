@@ -1391,3 +1391,12 @@ body[style*="overflow: hidden"], body.filter-lock, body.book-fullscreen-lock { o
 @media (prefers-reduced-motion: reduce) {
   :is(.arw-modal, .book-modal, .arch-popup) { --work-popup-duration: 0s; }
 }
+
+/* Small asymmetries on the site’s drawn controls, independent of the font. */
+.control-mark { display: inline-block; vertical-align: -0.12em; pointer-events: none; }
+.menu-toggle .bar-h, .filter-icon .fbar-h {
+  clip-path: polygon(1% 23%, 52% 12%, 99% 31%, 100% 76%, 40% 89%, 0 71%);
+}
+.menu-toggle .bar-v, .filter-icon .fbar-v {
+  clip-path: polygon(30% 0, 81% 4%, 89% 57%, 66% 100%, 16% 96%, 22% 40%);
+}

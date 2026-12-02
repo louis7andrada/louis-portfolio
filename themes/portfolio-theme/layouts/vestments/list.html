@@ -90,7 +90,7 @@
        ═══════════════════════════════════════════════════ -->
   <div id="photoModal" class="book-modal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
     <div class="book-modal-bg" id="photoModalBg"></div>
-    <button class="book-modal-close" id="photoModalClose" aria-label="Close">&#x2715;</button>
+    <button class="book-modal-close" id="photoModalClose" aria-label="Close">{{ partial "control-mark.html" "close" }}</button>
     <div class="book-modal-pane">
 
       <div class="sp-img-wrap">
@@ -112,9 +112,9 @@
 
   <!-- Fullscreen (click the popup image). zoom-controls.html wires every .lightbox-overlay with the +/− bar. -->
   <div id="lightbox" class="lightbox-overlay">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close">&#x2715;</button>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">{{ partial "control-mark.html" "close" }}</button>
     <img id="lightbox-img" src="" alt="" class="lightbox-img" />
-    <div id="rotateHint" class="rotate-hint">Rotate image &#x27F3;</div>
+    <div id="rotateHint" class="rotate-hint">Rotate image {{ partial "control-mark.html" "rotate" }}</div>
   </div>
 
   <section class="max-w-7xl mx-auto px-6">
@@ -438,8 +438,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightbox  = document.getElementById("lightbox");
   const lbImg     = document.getElementById("lightbox-img");
   const lbHint    = document.getElementById("rotateHint");
-  const leftArrowSVG  = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1.2"/><polyline points="12,1 5,5 12,9" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  const rightArrowSVG = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.2"/><polyline points="24,1 31,5 24,9" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const leftArrowSVG  = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="12.3,1.2 4.9,5.1 11.8,8.8" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const rightArrowSVG = '<svg width="34" height="10" viewBox="0 0 36 10" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="23.8,1.1 31.2,4.9 24.2,9" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   prevBtn.innerHTML = leftArrowSVG;
   nextBtn.innerHTML = rightArrowSVG;
 
