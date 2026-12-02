@@ -1349,3 +1349,45 @@ body[style*="overflow: hidden"], body.filter-lock, body.book-fullscreen-lock { o
    screen are, and the rest follow as the visitor scrolls. layout() reads sizes from the
    width/height attributes, not from the pictures, so hiding them changes no position. */
 .aw-grid:not(.aw-ready) .aw-img { display: none; }
+
+/* Fade the backdrop itself so it can sample the page during the transition. */
+:is(.arw-modal, .book-modal, .arch-popup) {
+  --work-popup-duration: 0.9s;
+  visibility: hidden;
+  transition: visibility 0s linear var(--work-popup-duration);
+}
+:is(.arw-modal, .book-modal, .arch-popup).open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+:is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg) {
+  opacity: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: opacity var(--work-popup-duration) ease,
+    -webkit-backdrop-filter var(--work-popup-duration) ease,
+    backdrop-filter var(--work-popup-duration) ease;
+}
+:is(.arw-modal, .book-modal, .arch-popup).open > :is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg) {
+  opacity: 1;
+  -webkit-backdrop-filter: var(--work-popup-filter, blur(26px));
+  backdrop-filter: var(--work-popup-filter, blur(26px));
+}
+:is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane) {
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(8px);
+  transition: opacity var(--work-popup-duration) ease,
+    transform var(--work-popup-duration) ease, filter var(--work-popup-duration) ease;
+}
+:is(.arw-modal, .book-modal, .arch-popup).open > :is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane) {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+:is(.arw-modal, .book-modal):not(.open) > :is(.arw-close, .book-modal-close) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.arw-modal, .book-modal, .arch-popup) { --work-popup-duration: 0s; }
+}

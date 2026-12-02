@@ -350,15 +350,13 @@ html.dark .lightbox-overlay { background: var(--glass-veil); }
 
 .book-modal {
   position: fixed; inset: 0; z-index: 300;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
 }
-.book-modal.open { opacity: 1; pointer-events: auto; }
+.book-modal.open { pointer-events: auto; }
 .book-modal-bg {
   position: absolute; inset: 0;
   background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  --work-popup-filter: blur(20px);
 }
 html.dark .book-modal-bg { background: var(--glass-modal); }
 /* same X as the artwork / archive single pages and every fullscreen viewer (.lightbox-close) */
@@ -374,10 +372,7 @@ html.dark .book-modal-bg { background: var(--glass-modal); }
   position: relative; width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center; gap: 4rem;
   padding: 60px 40px; box-sizing: border-box;
-  transform: scale(0.96);
-  transition: transform 0.4s ease;
 }
-.book-modal.open .book-modal-pane { transform: scale(1); }
 .book-modal-pane .sp-img-wrap {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: clamp(280px, 40vw, 640px); max-width: 44vw; height: min(70vh, 700px); flex-shrink: 0;
@@ -613,7 +608,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("filter-lock");
     current = null;
     player.refresh(); // the music goes on, in the now-playing bar
-    setTimeout(() => { if (!isOpen()) modalImg.src = ""; }, 420);
+    setTimeout(() => { if (!isOpen()) modalImg.src = ""; }, 900);
   }
 
   // the arrows: Side A → Side B → the next record (and back)
