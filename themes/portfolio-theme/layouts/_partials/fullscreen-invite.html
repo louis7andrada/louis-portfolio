@@ -42,7 +42,7 @@
   @media (max-width: 640px) { #fsInviteMsg { font-size: 15px; } #fsInviteMsg img { height: 34px; } #fsInviteEye { width: 28px; bottom: 24px; } } /* Louis #14730: a tiny bit smaller on phones */
   #fsInviteMsg span + span { margin-top: .5em; color: #9a9a9a; }
   #fsInviteMsg:focus { outline: none; }
-  #fsInviteMsg:focus-visible { outline: 1px solid #6a6a6a; outline-offset: 4px; }
+  #fsInviteMsg:focus-visible span:nth-child(2) { text-decoration: underline; text-underline-offset: .22em; }
   @media (prefers-reduced-motion: reduce) { #fsInvite, #fsInviteMsg, #fsInvite.fs-gone #fsInviteMsg, #fsInviteEye, #fsInvite.fs-gone #fsInviteEye { transition: opacity .4s ease; filter: none; } }
 </style>
 <script>
