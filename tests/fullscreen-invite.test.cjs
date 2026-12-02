@@ -3,34 +3,77 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../themes/portfolio-theme/layouts/_partials/fullscreen-invite.html'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\{\{.*?\}\}/, '"example.com"');
 function setup(stored, shared, supported = true) {
-  const window = {}, timers = [], events = new Map();
-  let buttons = 0, dismissed = 0;
+  const window = {}, timers = [], events = new Map(), screens = [];
+  let gone = 0, lifted = 0, asked = 0;
+  function element() {
+    const listeners = new Map(), classes = new Set();
+    return {
+      listeners, classes, children: [],
+      classList: { add(c) { classes.add(c); if (c === 'fs-gone') gone++; if (c === 'fs-lift') lifted++; }, remove(c) { classes.delete(c); } },
+      addEventListener(type, callback) { listeners.set(type, callback); },
+      appendChild(child) { this.children.push(child); }, remove() {}, focus() {}, contains() { return false; }
+    };
+  }
   const document = {
     cookie: 'fs-invite=' + shared, fullscreenEnabled: supported, readyState: 'complete',
-    documentElement: { requestFullscreen() {} },
+    documentElement: { requestFullscreen() { asked++; } },
     getElementById() { return null; },
-    body: { appendChild() { buttons++; } },
-    createElement() { return { classList: { add(c) { if (c === 'fs-gone') dismissed++; } }, addEventListener() {}, contains() { return false; } }; },
+    body: { appendChild(el) { screens.push(el); } },
+    createElement: element,
     addEventListener(type, callback) { events.set(type, callback); },
     removeEventListener(type) { events.delete(type); }
   };
   vm.runInNewContext(source, { window, document, location: { hostname:'example.com' },
     sessionStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } },
-    requestAnimationFrame() {}, setTimeout(fn, delay) { if (delay === 700) timers.push(fn); }, clearTimeout() {} });
-  return { window, events, run() { timers.splice(0).forEach(fn => fn()); }, buttons: () => buttons, dismissed: () => dismissed };
+    requestAnimationFrame(fn) { fn(); }, setTimeout(fn, delay) { timers.push({ fn, delay }); }, clearTimeout() {} });
+  return { window, events, screens,
+    run(delay) { timers.splice(0).forEach(t => { if (delay === undefined || t.delay === delay) t.fn(); else timers.push(t); }); },
+    gone: () => gone, lifted: () => lifted, asked: () => asked, stored: () => stored };
 }
+// Already shown this session (the shared cookie says so): nothing.
 let test = setup('pending', 'shown');
-test.run();
-assert.equal(test.buttons(), 0);
+test.run(700);
+assert.equal(test.screens.length, 0);
+assert.equal(test.window.fsInviteDue(), false);
+// Pending, no logo door: one black screen, however many times the door asks; a click on the black goes on without full screen.
 test = setup('pending', 'pending');
 test.window.fsInviteWait();
 test.window.fsInviteWait();
-test.run();
-assert.equal(test.buttons(), 1);
-assert.equal(test.events.has('pointerdown'), false);
-test.events.get('click')({target:{}});
-assert.equal(test.dismissed(), 1);
+test.run(700);
+assert.equal(test.screens.length, 1);
+assert.equal(test.screens[0].className, 'fs-from-page', 'without the logo door the black fades in over the page');
+test.screens[0].listeners.get('click')();
+assert.equal(test.gone(), 1);
+assert.equal(test.asked(), 0);
+test.run(); test.run();
+assert.equal(test.lifted(), 1);
+assert.equal(test.stored(), 'shown');
+// Can't go full screen: never offered, and the logo door is not held.
 test = setup('pending', 'pending', false);
+assert.equal(test.window.fsInviteDue(), false);
+test.run(700);
+assert.equal(test.screens.length, 0);
+// The logo door hands over: due once, the screen starts black, a click on the message asks for full screen, then the lift calls back.
+test = setup('pending', 'pending');
+assert.equal(test.window.fsInviteDue(), true);
+let liftMs = null;
+assert.equal(test.window.fsInviteStage(ms => { liftMs = ms; }), true);
+assert.equal(test.window.fsInviteDue(), false);
+assert.equal(test.screens.length, 1);
+assert.equal(test.screens[0].className, undefined);
+const message = test.screens[0].children[0];
+message.listeners.get('click')({ stopPropagation() {} });
+assert.equal(test.asked(), 1);
+assert.equal(liftMs, null, 'the black waits for the message to dissolve');
+test.run(); test.run();
+assert.ok(liftMs > 0);
+test.run(700);
+assert.equal(test.screens.length, 1, 'the poll does not show it twice');
+// Waiting: the message goes by itself after it has arrived and held 4 s; no full screen.
+test = setup('pending', 'pending');
+test.window.fsInviteStage(() => {});
+test.run(0);
 test.run();
-assert.equal(test.buttons(), 0);
-console.log('4 checks passed');
+assert.equal(test.gone(), 1);
+assert.equal(test.asked(), 0);
+console.log('fullscreen screen: all checks passed');
