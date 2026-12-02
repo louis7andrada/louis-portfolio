@@ -6,6 +6,8 @@
   like 5% more readable maybe 7%" (#14758). Also on the images that act as words (the logos, ᛃᚨ), never on works or photos.
   - Only the outermost text block gets it (a link inside a paragraph is not fogged twice), and never a block that holds an
     image, video, canvas, svg or form field, so pictures stay clean underneath.
+  - Buttons are left out: many are filled shapes (Subscribe, the book's Go, the inquiry tabs), and a filter takes the
+    background too, so the fill came out full of holes (Tessera, PR #45). Words inside a button (a span) still get it.
   - :where() keeps it at zero specificity: any element with its own filter keeps its own look.
   - Reduced motion and print: off. To call it back: remove the partial's line in baseof.html.
 */ -}}
@@ -33,7 +35,7 @@
 <style>
   @media screen and (prefers-reduced-motion: no-preference) {
     :where(
-      :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, figcaption, blockquote, label, button, summary, a, span, small, em, strong, time, address):not(:has(img, picture, video, canvas, svg, iframe, input, textarea, select)):not(:is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, figcaption, blockquote, label, button, summary, a, span, small, em, strong, time, address):not(:has(img, picture, video, canvas, svg, iframe, input, textarea, select)) *),
+      :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, figcaption, blockquote, label, a, span, small, em, strong, time, address):not(:has(img, picture, video, canvas, svg, iframe, input, textarea, select)):not(:is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, figcaption, blockquote, label, a, span, small, em, strong, time, address):not(:has(img, picture, video, canvas, svg, iframe, input, textarea, select)) *),
       .logo-morph-wrap, .intro-logo-wrap
     ) { filter: url(#fogText); }
   }
