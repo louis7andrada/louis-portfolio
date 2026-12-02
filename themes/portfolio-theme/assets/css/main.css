@@ -1351,16 +1351,17 @@ body[style*="overflow: hidden"], body.filter-lock, body.book-fullscreen-lock { o
 .aw-grid:not(.aw-ready) .aw-img { display: none; }
 
 /* Fade the backdrop itself so it can sample the page during the transition. */
-:is(.arw-modal, .book-modal, .arch-popup) {
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup) {
   --work-popup-duration: 0.9s;
+  --work-popup-opening: 1.45s;
   visibility: hidden;
   transition: visibility 0s linear var(--work-popup-duration);
 }
-:is(.arw-modal, .book-modal, .arch-popup).open {
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup).open {
   visibility: visible;
   transition-delay: 0s;
 }
-:is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg) {
+:is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg, .sins-popup-bg) {
   opacity: 0;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -1368,28 +1369,39 @@ body[style*="overflow: hidden"], body.filter-lock, body.book-fullscreen-lock { o
     -webkit-backdrop-filter var(--work-popup-duration) ease,
     backdrop-filter var(--work-popup-duration) ease;
 }
-:is(.arw-modal, .book-modal, .arch-popup).open > :is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg) {
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup).open > :is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg, .sins-popup-bg) {
   opacity: 1;
   -webkit-backdrop-filter: var(--work-popup-filter, blur(26px));
   backdrop-filter: var(--work-popup-filter, blur(26px));
 }
-:is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane) {
+:is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane, .sins-popup-pane) {
   opacity: 0;
   transform: scale(0.94);
   filter: blur(8px);
   transition: opacity var(--work-popup-duration) ease,
     transform var(--work-popup-duration) ease, filter var(--work-popup-duration) ease;
 }
-:is(.arw-modal, .book-modal, .arch-popup).open > :is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane) {
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup).open > :is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane, .sins-popup-pane) {
   opacity: 1;
   transform: scale(1);
   filter: blur(0);
 }
+/* Let the backdrop arrive with a slower reveal of the work. Keep the closing pace. */
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup).open > :is(.arw-modal-bg, .book-modal-bg, .arch-popup-bg, .sins-popup-bg) {
+  transition-duration: var(--work-popup-opening);
+}
+:is(.arw-modal, .book-modal, .arch-popup, .sins-popup).open > :is(.arw-modal-pane, .book-modal-pane, .arch-popup-pane, .sins-popup-pane) {
+  transition-duration: var(--work-popup-opening);
+  transition-timing-function: ease-in-out;
+}
 :is(.arw-modal, .book-modal):not(.open) > :is(.arw-close, .book-modal-close) {
   opacity: 0;
 }
+/* The second click, into an image lightbox, should ease in too. Zoom keeps its own timing. */
+.lightbox-overlay.active { transition-duration: 1.45s; transition-timing-function: ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.arw-modal, .book-modal, .arch-popup) { --work-popup-duration: 0s; }
+  .lightbox-overlay.active { transition-duration: 0s; }
+  :is(.arw-modal, .book-modal, .arch-popup, .sins-popup) { --work-popup-duration: 0s; --work-popup-opening: 0s; }
 }
 
 /* Small asymmetries on the site’s drawn controls, independent of the font. */
