@@ -539,14 +539,11 @@ html.dark .sins-f-drop {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.38s ease;
 }
 
 
 .sins-popup.open {
-  opacity: 1;
   pointer-events: all;
 }
 
@@ -555,8 +552,7 @@ html.dark .sins-f-drop {
   position: absolute;
   inset: 0;
   background: rgba(255,255,255,0.48);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  --work-popup-filter: blur(16px) saturate(1.1);
 }
 
 
@@ -574,14 +570,6 @@ html.dark .sins-popup-bg {
   max-width: min(1100px,94vw);
   max-height: 90vh;
   padding: 48px 64px 40px 44px;
-  transform: scale(0.95);
-  transition:
-    transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94);
-}
-
-
-.sins-popup.open .sins-popup-pane {
-  transform: scale(1);
 }
 
 
@@ -1296,7 +1284,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!popup.classList.contains('open')) {
         pImg.src = '';
       }
-    }, 420);
+    }, 900);
   }
 
   function navTo(dir) {
