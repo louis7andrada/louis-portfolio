@@ -10,7 +10,7 @@
     has arrived) goes on without it. Either way the message dissolves, then the black lifts into the page the visitor asked for;
     the header logo and the page's own fog-in start only then (header.html), so nothing of the page shows before.
   - Louis (#14663): "make it one second slow slower right now it's too fast ... to give the person more time to decide": HOLD is
-    4 s (Aster's 3 s, one more).
+    6 s after the message fades in (two more seconds, Louis #14835).
   - Without the logo door (it already played this session, or the door opened in place), the black fades in over the page first.
   - Once per browser session: a session cookie "fs-invite" (no expiry, shared by the faces, like "door-session") and
     sessionStorage. Browsers that can't put a page in full screen (iPhones) never see it: their door goes straight to the page.
@@ -82,7 +82,7 @@
   }
   // Timings (ms), slower than the old box (Louis #14663). Reduced motion: short fades, the same wait.
   var still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  var BLACK_IN = still ? 400 : 1800, MSG_IN = still ? 400 : 2600, HOLD = 4000, MSG_OUT = still ? 400 : 2400, LIFT = still ? 400 : 1800;
+  var BLACK_IN = still ? 400 : 1800, MSG_IN = still ? 400 : 2600, HOLD = 6000, MSG_OUT = still ? 400 : 2400, LIFT = still ? 400 : 1800;
   var handled = false;
   function due() { return !handled && get() === "pending" && !!request && !!enabled && !inFullscreen(); }
   // The black screen. fromDoor: the logo door is black under it already, so it starts opaque; else it fades in over the page.
