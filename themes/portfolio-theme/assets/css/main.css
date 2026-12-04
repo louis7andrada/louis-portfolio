@@ -497,8 +497,8 @@
     filter: invert(1) brightness(0.9) invert(1);
   }
 
-  /* Links: previous, lighter setting looked better on this page. */
-  body.page-links #siteMirrorClone, body.page-links #siteMirrorPopup {
+  /* Keep the original Links background layers. The popup uses the standard dimmer reflection. */
+  body.page-links #siteMirrorClone {
     filter: invert(1) blur(72px) saturate(0.35) brightness(0.66);
   }
 
