@@ -966,13 +966,20 @@ async function main() {
       error: ERR("body > main #unsubNote"),
       // Never reveal whether an address is on the list: "not on it" must look like a removal.
       sameAsSuccess: ["NOT_FOUND"] },
-    { name: "Newsletter signup (footer)", recaptcha: false, path: "/",
-      fill: `document.getElementById('mlEmail').value = 'automated-test@example.invalid';`,
-      submit: `document.getElementById('mlSubmit').click()`,
-      success: `document.getElementById('mlNote').classList.contains('success')`,
-      error: `document.getElementById('mlNote').classList.contains('error') ? document.getElementById('mlNote').textContent.trim() : ''`,
-      // Never reveal whether an address is on the list: "already on it" must look like a signup.
-      sameAsSuccess: ["DUPLICATE"] },
+    { name: "Footer contact on a phone", recaptcha: true, path: "/", mobile: true,
+      fill: `const trigger = document.getElementById('footerContactBtn');
+        const popup = document.getElementById('footerContactPopup');
+        if (popup.open) throw new Error('contact popup opened by itself');
+        trigger.click();
+        if (!popup.open || !popup.contains(document.activeElement)) throw new Error('contact popup did not receive focus');
+        const form = document.getElementById('footerContactForm');
+        form.elements.name.value = 'Automated Test';
+        form.elements.email.value = 'automated-test@example.invalid';
+        form.elements.phone.value = '0000000000';
+        form.elements.message.value = 'Automated contact test';`,
+      submit: `document.getElementById('footerContactForm').requestSubmit()`,
+      success: `!document.getElementById('footerContactSuccessMessage').classList.contains('hidden')`,
+      error: ERR("#footerContactErrorMessage") },
   ];
   for (const form of FORMS) {
     const modes = form.recaptcha
@@ -982,6 +989,7 @@ async function main() {
     for (const [mode, verifyReply, replyBody] of modes) {
       await check(`Form works end to end - ${form.name} (${mode})`, async () => {
         const page = await browser.newPage();
+        if (form.mobile) await page.setViewport(390, 844, true);
         const { webhookRule, replyRule } = await withSafetyStubs(page, verifyReply || undefined, replyBody || "OK");
         if (form.before) { await page.goto(BASE_URL + "/"); await page.evaluate(form.before); }
         await page.goto(BASE_URL + form.path);
@@ -996,6 +1004,13 @@ async function main() {
         await new Promise((r) => setTimeout(r, 300));
         const res = await page.evaluate(`window.__res`);
         const problems = [];
+        if (form.mobile) {
+          for (const type of ["keyDown", "keyUp"]) {
+            await browser.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, page.sessionId);
+          }
+          const closed = await page.waitFor(`!document.getElementById('footerContactPopup').open && document.activeElement.id === 'footerContactBtn'`);
+          if (!closed) problems.push("Escape did not close the contact dialog and restore focus");
+        }
         if (webhookRule.hits.length === 0) problems.push("the message never reached the webhook");
         if (replyRule.hits.length === 0) problems.push("Apps Script's reply (script.googleusercontent.com) was never read");
         if (!res || !res.success) problems.push("the visitor never saw the success state");

@@ -992,38 +992,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('arwLightbox').addEventListener('click', () => window.closeArwLightbox());
 })();
 
-/* ══════════════════════════════════════════════════════
-   MAILING LIST AUTO-TRIGGER (homepage only)
-   ══════════════════════════════════════════════════════ */
-(function () {
-  const STORAGE_KEY  = 'la-ml-status';
-  const DISMISS_DAYS = 10;
-
-  function shouldShow() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return true;
-      const { status, ts } = JSON.parse(raw);
-      if (status === 'subscribed') return false;
-      if (status === 'dismissed') return (Date.now() - ts) / 86400000 >= DISMISS_DAYS;
-    } catch {}
-    return true;
-  }
-
-  if (!shouldShow()) return;
-
-  let triggered = false;
-  function trigger() {
-    if (triggered) return;
-    triggered = true;
-    clearTimeout(timer);
-    window.removeEventListener('scroll', onScroll);
-    setTimeout(() => window.openMailingPopup?.(), 400);
-  }
-  const timer = setTimeout(trigger, 8000);
-  function onScroll() { if (window.scrollY / (document.body.scrollHeight - window.innerHeight) >= 0.2) trigger(); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-})();
 </script>
 
 {{ end }}

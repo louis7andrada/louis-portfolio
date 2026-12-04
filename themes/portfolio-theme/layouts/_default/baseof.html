@@ -483,7 +483,7 @@
     var held = firstVisit;
     if (firstVisit) html.classList.add("reveal-first");
 
-    var EXCLUDE = "#intro-door, .logo-morph-wrap, #mobileMenu, #artworkModal, .arw-modal, #arwModal, #lightbox, #arwLightbox, .ml-popup, .filter-menu, #artworkSelectorModal, .sins-popup, .arch-popup, .filter-dropdown, #bookModal, .book-modal, #bookFullscreen, .artwork-filter-overlay, #siteMirror, #headerBleed, #footerBleed, #headerMirrorEcho, #footerMirrorEcho, #wall, #fsInvite";
+    var EXCLUDE = "#intro-door, .logo-morph-wrap, #mobileMenu, #artworkModal, .arw-modal, #arwModal, #lightbox, #arwLightbox, .footer-contact-popup, .filter-menu, #artworkSelectorModal, .sins-popup, .arch-popup, .filter-dropdown, #bookModal, .book-modal, #bookFullscreen, .artwork-filter-overlay, #siteMirror, #headerBleed, #footerBleed, #headerMirrorEcho, #footerMirrorEcho, #wall, #fsInvite";
     if (!firstVisit) EXCLUDE += ", #siteHeader"; // the header stays steady while pages change
     var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1 };
 
@@ -522,7 +522,7 @@
     // The fogged starting state must land instantly: the item classes carry a
     // transition, so without this, every tagged item animated FROM fully visible
     // towards hidden while the page gate lifted in the same frame - a sharp flash,
-    // then a snap into fog (seen on the homepage picture and "Join the List").
+    // then a snap into fog (seen on the homepage picture and "Get in touch").
     html.classList.add("reveal-notrans", "reveal-pending");
     void document.body.offsetHeight; // flush styles so the hidden state is committed
     html.classList.remove("reveal-notrans");
@@ -575,7 +575,7 @@
     }
     var io = new IntersectionObserver(seen, { rootMargin: "0px 0px -3% 0px", threshold: 0 });
     // The -3% margin makes things wait until they're a little way up the screen.
-    // Anything in the page's last strip (the footer: "Join the List", its logo)
+    // Anything in the page's last strip (the footer: "Get in touch", its logo)
     // can never scroll that far, so it would stay invisible for good - those
     // use the whole viewport instead.
     var endIo = new IntersectionObserver(seen, { threshold: 0 });
@@ -646,7 +646,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // the copies by accident (its picture loading triggered a rebuild) and nothing cleared
   // it on close, so the background stayed brighter; rebuilding the whole page on every
   // open/close fixed that but made the popups' own animations stutter.
-  var FOG_POPUPS = ".arw-modal, #artworkModal, .sins-popup, .arch-popup, .book-modal, #bookFullscreen, .book-fullscreen-overlay, .lightbox-overlay, .ml-popup";
+  var FOG_POPUPS = ".arw-modal, #artworkModal, .sins-popup, .arch-popup, .book-modal, #bookFullscreen, .book-fullscreen-overlay, .lightbox-overlay";
   var POPUPS = FOG_POPUPS + ", #artworkSelectorModal, .artwork-filter-overlay, .zoom-bar";
   function isOpenPopup(n) { return n.matches(FOG_POPUPS) && (n.classList.contains("open") || n.classList.contains("active")); }
 
