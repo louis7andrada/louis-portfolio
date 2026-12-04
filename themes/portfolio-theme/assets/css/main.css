@@ -944,11 +944,11 @@
     color: #82c3ff !important;
   }
 
-  html.dark .links-page a {
+  html.dark .links-page:not(.names-home) a {
     color: #4da3ff !important;
   }
 
-  html.dark .links-page a:hover {
+  html.dark .links-page:not(.names-home) a:hover {
     color: #82c3ff !important;
   }
 
