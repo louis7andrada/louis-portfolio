@@ -17,6 +17,7 @@ https://odi.andrada.one/        /photography/index.html    200!
 https://l.andrada.one/         /vestments/index.html      200!
 https://ny.andrada.one/        /production/index.html     200!
 https://luis.andrada.one/      /career/index.html         200!
+https://azrael.andrada.one/    /azrael/index.html         200!
 
 https://www.andrada.one/*       https://andrada.one/:splat   301!
 

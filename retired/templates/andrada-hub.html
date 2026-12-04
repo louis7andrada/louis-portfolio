@@ -1,0 +1,494 @@
+{{/* andrada.one's front page: Google reads the site name (ᛃᚨ Andrada) and the person from here. */}}
+{{ partial "jsonld/identity.html" . }}
+<!--  All Rights Reserved - Louis Andrada - 2026 -->
+<!--   Webdesign by Jinah Park & Louis Andrada   -->
+<!--     AndradaMono Font by Louis Andrada       -->
+<!--       Codes by Louis Andrada                -->
+
+<section class="links-page flex flex-col items-center pt-4 pb-4 px-4 sm:px-10">
+
+  <div class="name-band w-full flex justify-center items-start mt-2">
+    <!-- Every screen (Louis, Nov 3, council #6288, #6313, #6318): Andrada alone on the first line; the six names in one
+         row under it; then one empty line, where Andrada lands under the name clicked; then the Areas and the picture.
+         On computers the group is moved right, over the picture (his choice of three); on phones it is centred.
+         (Before: a stair going down to the left on computers, Nov 2, #5956; scattered names, Nov 1; on phones the
+         names first and Andrada a line below them.) Each name opens its own face: louis.andrada.one (Artworks), han.andrada.one
+         (Oeuvre), odi.andrada.one (Photography), l.andrada.one (Vestments), ny.andrada.one (Production), luis.andrada.one
+         (Career). Andrada itself opens andrada.one, this page. -->
+    <div class="name-stack" aria-label="Louis Andrada, Han’drada, Odi Andrada, L', Ny and Luis Andrada">
+      <a href="{{ partial "face-url.html" "hub" }}" class="ns-surname" aria-label="{{ site.Params.names.ja }}"><h1 class="ns-h1">Andrada</h1></a>
+      <div class="ns-names">
+        <a href="{{ partial "face-url.html" "louis" }}" class="ns ns-1" aria-label="{{ site.Params.names.louis }}">Louis</a>
+        <a href="{{ partial "face-url.html" "han" }}" class="ns ns-2" aria-label="{{ site.Params.names.han }}" title="{{ site.Params.names.han }}">Ha<span class="ink i2">n</span></a>
+        <a href="{{ partial "face-url.html" "odi" }}" class="ns ns-3" aria-label="{{ site.Params.names.odi }}" title="{{ site.Params.names.odi }}">Od<span class="ink i4">i</span></a>
+        <a href="{{ partial "face-url.html" "l" }}" class="ns ns-4" aria-label="{{ site.Params.names.l }}" title="{{ site.Params.names.l }}">L<span class="ink i4">'</span></a>
+        <a href="{{ partial "face-url.html" "ny" }}" class="ns ns-5" aria-label="{{ site.Params.names.ny }}" title="{{ site.Params.names.ny }}">N<span class="ink i4">y</span></a>
+        <a href="{{ partial "face-url.html" "luis" }}" class="ns ns-6" aria-label="{{ site.Params.names.luis }}" title="{{ site.Params.names.luis }}">Lu<span class="ink i3">i</span><span class="ink i4">s</span></a>
+      </div>
+      <div class="ns-landing" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- On mobile: large top margin is fine (page scrolls).
+       On md+: margin becomes auto so the block centers vertically in the section. -->
+  <div class="content-block flex flex-row items-start gap-10 md:gap-16 mt-14">
+
+    <div class="links-col flex flex-col">
+
+      <nav class="flex flex-col items-end text-right">
+        <div class="tw-header links-header">Areas</div>
+        <a href="{{ partial "face-url.html" "louis" }}#artworks-section" class="tw-link">Ar<span class="ink i0">t</span><span class="ink i1">w</span><span class="ink i2">o</span><span class="ink i3">rk</span><span class="ink i4">s</span></a>
+        <a href="{{ partial "face-url.html" "han" }}#oeuvre" class="tw-link">Oe<span class="ink i0">u</span><span class="ink i1">v</span><span class="ink i3">r</span><span class="ink i4">e</span></a>
+        <a href="{{ partial "face-url.html" "odi" }}#photography" class="tw-link">Ph<span class="ink i0">ot</span><span class="ink i1">o</span><span class="ink i2">gr</span><span class="ink i3">ap</span><span class="ink i4">hy</span></a>
+        <a href="{{ partial "face-url.html" "l" }}#vestments" class="tw-link">Ve<span class="ink i0">s</span><span class="ink i1">t</span><span class="ink i2">m</span><span class="ink i3">en</span><span class="ink i4">ts</span></a>
+        <a href="{{ partial "face-url.html" "ny" }}#production" class="tw-link">Pr<span class="ink i0">o</span><span class="ink i1">d</span><span class="ink i2">u</span><span class="ink i3">cti</span><span class="ink i4">on</span></a>
+        <a href="{{ partial "face-url.html" "luis" }}" class="tw-link">Ca<span class="ink i0">r</span><span class="ink i1">e</span><span class="ink i3">e</span><span class="ink i4">r</span></a>
+        <a href="/inquiry/" class="tw-link">I<span class="ink i0">nq</span><span class="ink i1">u</span><span class="ink i2">i</span><span class="ink i3">r</span><span class="ink i4">y</span></a>
+        <a href="/archive/" class="tw-link">Ar<span class="ink i0">c</span><span class="ink i1">h</span><span class="ink i2">i</span><span class="ink i3">v</span><span class="ink i4">e</span></a>
+        <a href="/about/" class="tw-link">A<span class="ink i0">b</span><span class="ink i1">o</span><span class="ink i2">u</span><span class="ink i3">t-m</span><span class="ink i4">e</span></a>
+        <a><br></a>
+        <div class="tw-header">In Progress</div>
+        <div class="tw-headermini">Collections</div>
+        <a href="{{ with site.GetPage "artworks/collection-sins" }}{{ partial "canonical.html" . }}{{ end }}" class="tw-link">The Hu<span class="ink i0">ndr</span><span class="ink i1">ed</span><span class="ink i2"> Si</span><span class="ink i3">n</span><span class="ink i4">s</span></a>
+        <a href="{{ with site.GetPage "artworks/collection-the_tree_the_snake_the_fruit" }}{{ partial "canonical.html" . }}{{ end }}" class="tw-link">T. <span class="ink i1">S. </span><span class="ink i3">F.</span></a>
+      </nav>
+
+    </div>
+
+    <div class="shrink-0">
+      <img src="/profile4.jpeg" alt="Louis Andrada" class="links-photo" />
+    </div>
+
+  </div>
+</section>
+
+
+<style>
+  .links-page {
+  --tw-prose-links: #ececec !important;
+  margin-bottom: 0.75rem;
+}
+.dark .tw-link,
+.dark .tw-link:visited,
+.dark .tw-link:active {
+  color: #ececec !important;
+  text-decoration: none !important;
+}
+
+.dark .tw-link:hover {
+  color: #ffffff !important;
+}
+  /*
+   * On md+ the section fills the space between nav and footer so the
+   * content block can center itself with margin: auto.
+   * 120px = estimated nav (~65px) + footer (~55px). Adjust if your layout differs.
+   */
+  @media (min-width: 641px) {
+    .links-page {
+      min-height: calc(100vh - 155px);
+    }
+    /* Computers: the names block and the two columns are centred together in the space (Louis, Nov 1). */
+    .name-band { margin-top: auto; }
+    /* moved right to balance over the picture (Louis #6313); --ns-shift is measured by the script below. The fog's copies
+       of this markup get it too, since it is set on the root. */
+    .name-stack { transform: translateX(var(--ns-shift, 0px)); }
+    .content-block { margin-top: 0.75rem; margin-bottom: auto; } /* Areas right under the landing line (#6288) */
+  }
+
+  .name-band {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: #161616;
+  }
+  .dark .name-band { color: #ececec; }
+
+  /* Andrada, then the names' row, then the empty landing line, all centred. Each name a shade lighter than the one
+     before it. Each link is only as wide as its name, so Andrada can land centred under it. */
+  .name-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.18; width: 100%; }
+  .name-stack .ns, .name-stack .ns-surname { white-space: nowrap; }
+  .name-stack .ns-surname { display: inline-block; }
+  .name-stack .ns-names { display: flex; justify-content: center; column-gap: 2.5ch; margin-top: 0.3em; }
+  .name-stack .ns-landing { height: 1.18em; }
+  /* The page's one h1 (Louis, 2026-10-20) is the word Andrada inside its link, drawn exactly as before: the
+     site's h1 rules (weight 425 and the dark-mode colour, both !important) must not reach it, so it inherits
+     everything from the link and stays inline. */
+  html .name-stack .ns-h1 { display: inline; margin: 0; font: inherit !important; color: inherit !important; }
+  /* the names are links to the faces, but read as the names they were
+     (main.css colours every .links-page link blue with !important) */
+  html .links-page .name-stack a.ns, html .links-page .name-stack a.ns:hover,
+  html .links-page .name-stack a.ns-surname, html .links-page .name-stack a.ns-surname:hover { color: inherit !important; text-decoration: none; }
+  .name-stack .ns-2 { opacity: 0.78; }
+  .name-stack .ns-3 { opacity: 0.58; }
+  .name-stack .ns-4 { opacity: 0.42; }
+  .name-stack .ns-5 { opacity: 0.3; }
+  .name-stack .ns-6 { opacity: 0.22; }
+  /* Phones (Louis #6318: "put andrada first"): the same order, Andrada centred on top; the names' row is one row of
+     equal columns (as many as there are names), each whole column its name's tap target. */
+  @media (max-width: 640px) {
+    .name-stack .ns-names { width: 100%; column-gap: 0; }
+    .name-stack .ns { flex: 1 1 0; text-align: center; padding: 0.35em 0; margin: -0.35em 0; }
+  }
+  .name-stack .ink { font-weight: inherit; color: inherit; }
+  /* Hover = the header's shine (main.css nav a:hover), at full strength even for the lighter steps.
+     A click on a first name: Andrada drifts over, then BOTH shine a little more (.ns-shine) as the
+     page changes. A click on Andrada: nothing moves, it only shines. */
+  .name-stack .ns, .name-stack .ns-surname { transition: color 0.25s ease, text-shadow 0.25s ease, filter 0.25s ease, opacity 0.25s ease; }
+  .name-stack .ns:hover, .name-stack .ns:focus-visible,
+  .name-stack .ns-surname:hover, .name-stack .ns-surname:focus-visible {
+    opacity: 1;
+    filter: brightness(1.35);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 255, 255, 0.2);
+  }
+  .name-stack .ns.ns-shine, .name-stack .ns-surname.ns-shine {
+    opacity: 1;
+    filter: brightness(1.5) drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.7), 0 0 26px rgba(255, 255, 255, 0.35);
+  }
+  html.dark .links-page .name-stack a.ns:hover, html.dark .links-page .name-stack a.ns-surname:hover,
+  html.dark .links-page .name-stack .ns-shine { color: #fff !important; }
+  html:not(.dark) .name-stack .ns:hover, html:not(.dark) .name-stack .ns:focus-visible,
+  html:not(.dark) .name-stack .ns-surname:hover, html:not(.dark) .name-stack .ns-surname:focus-visible,
+  html:not(.dark) .name-stack .ns-shine { filter: none; text-shadow: 0 0 10px rgba(0, 0, 0, 0.28); color: #000 !important; }
+
+  /* width locked by JS once rendered so the layout never shifts */
+  .content-block { width: fit-content; }
+  .links-col     { width: fit-content; }
+
+  .tw-link {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-block;
+    position: relative;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 1.2rem;
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+    color: #161616;
+    text-decoration: none !important;
+    /* hover = the header's shine (main.css nav a:hover): brighter + a soft glow, no underline, no bold */
+    transition: color 0.25s ease, text-shadow 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+  }
+  .tw-link:hover {
+    background: transparent !important;
+    color: #000;
+    text-decoration: none !important;
+  }
+  .dark .tw-link { color: #ececec; }
+  .dark .tw-link:hover { color: #fff; }
+  
+  @media (max-width: 640px) {
+    .tw-link {
+      font-size: 1.1rem;
+    }
+  }
+
+  /* Section headers ("On-going Collections:", "Next Exhibition:") match the
+     link font size but never show the hover underline, since they aren't
+     links themselves. */
+  .tw-header {
+  font-size: 0.95rem;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+  color: #161616;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: default;
+  margin-top: 0.4rem;
+}
+
+.dark .tw-header {
+  color: #ececec;
+}
+
+.links-header {
+  margin-top: 0;
+  margin-bottom: 0.15rem;
+}
+
+@media (max-width: 640px) {
+  .tw-header {
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+  }
+
+  .links-header {
+    margin-top: 0;
+  }
+}
+
+.tw-headermini {
+  font-size: 0.7rem;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+  color: #161616;
+  cursor: default;
+  margin-top: 0.2rem;
+}
+
+.dark .tw-headermini {
+  color: #ececec;
+}
+
+.links-headermini {
+  margin-top: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+
+@media (max-width: 640px) {
+  .tw-headermini {
+    margin-top: 0.4rem;
+  }
+
+  .links-headermini {
+    margin-top: 0;
+  }
+}
+
+.tw-headermini2 {
+  font-size: 0.7rem;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+  color: #161616;
+  cursor: default;
+  margin-top: 0.8rem;
+}
+
+.dark .tw-headermini2 {
+  color: #ececec;
+}
+
+.links-headermini2 {
+  margin-top: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+
+@media (max-width: 640px) {
+  .tw-headermini2 {
+    margin-top: 0.8rem;
+  }
+
+  .links-headermini2 {
+    margin-top: 0;
+  }
+}
+
+  /* Sub-items under a header line (collection/exhibition names). Sized down
+     from the main nav links so the hierarchy reads clearly, and kept on a
+     single line so titles like "The Tree, The Snake, The Fruit" don't wrap. */
+  .exhibition-link {
+    white-space: nowrap;
+    max-width: 100%;
+    display: inline-block;
+    margin-top: 0.3rem;
+  }
+
+@media (max-width: 640px) {
+  .exhibition-link {
+    /* Scales with viewport width so the longest title still fits on one
+       line on narrow screens instead of wrapping. */
+    font-size: clamp(0.85rem, 5vw, 1.08rem);
+    margin-top: 0.4rem;
+  }
+}
+
+  /* ── INK — per-character stacking ── */
+  .ink { font-weight: 900; color: #000; display: inline; }
+  .dark .ink { color: #fff; }
+
+  .i0{
+    text-shadow: 0 0 0.5px currentColor,
+  }
+  .i1 {
+    text-shadow: 0 0 0.5px currentColor, 0 0 0.5px currentColor;
+  }
+  .i2 {
+    text-shadow:
+      0 0 0.5px currentColor,
+      0 0 0.5px currentColor,
+      1.5px 0.3px 0.6px currentColor;
+  }
+  .i3 {
+    text-shadow:
+      0 0 0.5px currentColor,
+      0 0 0.5px currentColor,
+      1.5px 0.3px 0.6px currentColor,
+      3px 0.6px 1.2px currentColor;
+  }
+  .i4 {
+    text-shadow:
+      0 0 0.5px currentColor,
+      0 0 0.5px currentColor,
+      1.5px 0.3px 0.6px currentColor,
+      3px 0.6px 1.2px currentColor,
+      4.5px 0.9px 1.8px currentColor;
+  }
+
+  /* Desktop photo: height driven by viewport so it never causes scroll */
+  .links-photo {
+    width: clamp(200px, 24vw, 280px);
+    height: clamp(280px, 52vh, 430px);
+    object-fit: cover;
+    object-position: center;
+    filter: grayscale(100%) contrast(1.05);
+    display: block;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .name-band { font-size: 0.95rem; }
+    .content-block {
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 1.5rem;
+      /* Louis (Nov 1, council #5860): with the Polymath / Toronto based line gone, the space between Andrada and the
+         photo looked too wide; about the same as the landing line above Andrada now (it was 2rem, 39 px measured). */
+      margin-top: 1.25rem;
+      width: 100% !important;
+    }
+    .links-col { align-items: center; width: 100% !important; }
+    .links-col nav { align-items: center; text-align: center; }
+    /* Small portrait photo on mobile so it doesn't shove the links down */
+    .links-photo {
+      width: min(240px, 62vw);
+      height: auto;
+      aspect-ratio: 2 / 3;
+    }
+    .links-page {
+      margin-bottom: 1.125rem;
+    }
+  }
+
+  html.dark .links-page .tw-link,
+  html.dark .links-page .tw-link:visited,
+  html.dark .links-page .tw-link:active {
+    color: #ececec !important;
+  }
+  html.dark .links-page .tw-link:hover { color: #fff !important; } /* as the header's links */
+
+</style>
+
+<script>
+(function () {
+  /* Computers (Louis #6313): the names group (Andrada and the names' row) is moved right so the middle of the names' row
+     sits over a fixed point of the picture, AT of its width from its left edge (a quarter: Louis's pick, #6318); measured, because the picture and the
+     Areas column change with the screen, so it keeps that place as the window narrows. Never past the window's right
+     edge (16px kept). Phones: nothing here (their own layout, in the CSS). */
+  var AT = 0.25;
+  var wide = window.matchMedia && matchMedia('(min-width: 641px)');
+  var root = document.documentElement;
+  function place() {
+    var main = document.querySelector('body > main') || document;
+    var row = main.querySelector('.name-stack .ns-names'), photo = main.querySelector('.links-photo');
+    if (!row || !photo || !wide || !wide.matches) { root.style.removeProperty('--ns-shift'); return; }
+    root.style.setProperty('--ns-shift', '0px');
+    var r = row.getBoundingClientRect(), ph = photo.getBoundingClientRect();
+    var shift = ph.left + ph.width * AT - (r.left + r.right) / 2;
+    shift = Math.max(0, Math.min(shift, root.clientWidth - 16 - r.right));
+    root.style.setProperty('--ns-shift', shift + 'px');
+  }
+  place();
+  requestAnimationFrame(place); // after the column's width is locked (below)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  window.addEventListener('resize', place);
+})();
+</script>
+
+<script>
+(function () {
+  /* Lock column width so the centered layout never shifts */
+  requestAnimationFrame(function () {
+    var col = document.querySelector('.links-col');
+    if (col) col.style.width = col.getBoundingClientRect().width + 'px';
+  });
+})();
+</script>
+
+<script>
+(function () {
+  /* Clicking a name: Andrada drifts down to sit centred under that name (Louis, Nov 3, #6288),
+     fast and faded, like a cloud; diagonal for Han, Odi and L'. Both shine, then the page changes.
+     Clicking Andrada: nothing moves, it shines, and andrada.one (this page) opens again. Hover only
+     brightens the name (CSS). New-tab clicks are left alone. "Reduce motion" keeps it as a plain
+     fade (the site's rule, see the fog-in): Andrada fades out where it rests and back in at the
+     name, no travel. Scoped to body > main: the fog copies (#siteMirror) clone this markup. */
+  var stack = document.querySelector('body > main .name-stack');
+  var surname = stack && stack.querySelector('.ns-surname');
+  if (!surname || !surname.animate) return;
+  var busy = false;
+
+  function reset() {
+    busy = false;
+    surname.style.transform = '';
+    stack.querySelectorAll('.ns-shine').forEach(function (el) { el.classList.remove('ns-shine'); });
+  }
+  // Back button: the browser may restore this page exactly as it was left (Andrada moved, shining).
+  window.addEventListener('pageshow', function (e) { if (e.persisted) reset(); });
+
+  function plainClick(e) { return !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
+
+  surname.addEventListener('click', function (e) {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    surname.classList.add('ns-shine');
+    var href = surname.href;
+    setTimeout(function () { location.href = href; }, 450);
+  });
+
+  stack.querySelectorAll('a.ns').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      var href = link.href;
+      setTimeout(function () { location.href = href; }, 1200); // the click always gets there, whatever the animation does
+      // centred under the name, on the empty line below the names' row (a phone link's padding only widens its tap target)
+      var a = link.getBoundingClientRect(), s = surname.getBoundingClientRect();
+      var dx = a.left + a.width / 2 - (s.left + s.width / 2);
+      var dy = stack.querySelector('.ns-names').getBoundingClientRect().bottom - s.top;
+      var to = 'translate(' + dx + 'px, ' + dy + 'px)';
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var drift = surname.animate(reduce ? [
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: 'translate(0, 0)', opacity: 0, offset: 0.5 },
+        { transform: to, opacity: 0, offset: 0.5 },
+        { transform: to, opacity: 1 }
+      ] : [
+        { transform: 'translate(0, 0)', filter: 'blur(0)', opacity: 1 },
+        { transform: 'translate(' + dx / 2 + 'px, ' + dy / 2 + 'px)', filter: 'blur(2.5px)', opacity: 0.45, offset: 0.5 },
+        { transform: to, filter: 'blur(0)', opacity: 1 }
+      ], { duration: 440, easing: reduce ? 'ease' : 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+      drift.onfinish = function () {
+        // Keep the place, drop the animation (its end filter/opacity would hide the shine), same frame.
+        surname.style.transform = to;
+        link.classList.add('ns-shine');
+        surname.classList.add('ns-shine');
+        drift.cancel();
+        setTimeout(function () { location.href = href; }, 300);
+      };
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var joinBtn = document.getElementById('joinNewsletterBtn');
+  if (joinBtn) {
+    joinBtn.addEventListener('click', function () {
+      window.openMailingPopup?.();
+    });
+  }
+})();
+</script>

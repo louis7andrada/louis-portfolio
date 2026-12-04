@@ -138,3 +138,8 @@ disableKinds = ["taxonomy", "term"]
     page = "/career/"
     section = "career"
     plain = true   # Louis: luis.andrada.one starts right on the resume, the menu only in the header
+  [params.faces.azrael]
+    page = "/azrael/"
+    section = "azrael"
+    local_only = true # Until the Azrael hostname is configured.
+    plain = true
