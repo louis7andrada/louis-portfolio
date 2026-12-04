@@ -11,6 +11,7 @@
   {{ $relN := strings.TrimSuffix "/" $rel }}
   {{ if eq $relN (strings.TrimSuffix "/" site.Params.hub) }}{{ $u = printf "https://%s/" $dom }}{{ end }}
   {{ range $k, $f := site.Params.faces }}
+    {{ if $f.local_only }}{{ continue }}{{ end }}
     {{ if eq $rel $f.page }}{{ $u = printf "https://%s.%s/" $k $dom }}
     {{ else if and $f.section (eq $p.Section $f.section) }}{{ $u = printf "https://%s.%s%s" $k $dom $rel }}{{ end }}
   {{ end }}

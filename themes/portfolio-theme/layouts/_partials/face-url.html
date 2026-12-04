@@ -10,7 +10,8 @@
   {{ $u = site.Params.hub }}
   {{ if $live }}{{ $u = printf "https://%s/" $dom }}{{ end }}
 {{ else }}
-  {{ $u = (index site.Params.faces .).page }}
-  {{ if $live }}{{ $u = printf "https://%s.%s/" . $dom }}{{ end }}
+  {{ $face := index site.Params.faces . }}
+  {{ $u = $face.page }}
+  {{ if and $live (not $face.local_only) }}{{ $u = printf "https://%s.%s/" . $dom }}{{ end }}
 {{ end }}
 {{ return $u }}

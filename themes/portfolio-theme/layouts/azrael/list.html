@@ -1,0 +1,13 @@
+{{ define "main" }}
+<section class="azrael-light" aria-label="Azrael"></section>
+<style>
+  body:has(.azrael-light) { background: #080808; }
+  .azrael-light { position: relative; min-height: 75svh; }
+  .azrael-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, #fff 0 1px, #d0caca 2px, #5e5d5d 5px, #222 18px, transparent 60px);
+  }
+</style>
+{{ end }}
