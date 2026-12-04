@@ -13,7 +13,7 @@
 </div>
 <form 
   id="{{ $prefix }}Form"
-  class="grid grid-cols-1 gap-4"
+  class="grid grid-cols-1 gap-4{{ if .newsletterStyle }} ml-form-wrap{{ end }}"
 >
   <!-- reCAPTCHA v3 token -->
   <input type="hidden" name="g-recaptcha-response" class="recaptcha-token-field">
@@ -21,33 +21,33 @@
     type="text" 
     name="name" aria-label="Full name"
     placeholder="Full name*" 
-    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
+    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
     required
   />
   <input 
     type="email" 
     name="email" aria-label="Email"
     placeholder="Email*" 
-    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
+    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
     required
   />
   <input 
     type="tel" 
     name="phone" aria-label="Phone number"
     placeholder="Phone number*" 
-    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
+    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
     required
   />
   <textarea 
     name="message" aria-label="Your message"
     placeholder="Your message...*"
     rows="5"
-    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
+    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
     required
   ></textarea>
   <button 
     type="submit"
-    class="px-6 py-3 bg-[#575757] text-white rounded-lg font-medium hover:bg-[#9a9a9a] transition"
+    class="{{ if .newsletterStyle }}ml-submit{{ else }}px-6 py-3 bg-[#575757] text-white rounded-lg font-medium hover:bg-[#9a9a9a] transition{{ end }}"
   >
     Send Message
   </button>

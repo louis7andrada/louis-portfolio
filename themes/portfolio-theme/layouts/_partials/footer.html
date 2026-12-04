@@ -112,69 +112,126 @@
 
 </footer>
 
-<dialog id="footerContactPopup" class="footer-contact-popup" aria-labelledby="footerContactTitle">
-  <div class="footer-contact-panel">
-    <button type="button" id="footerContactClose" class="footer-contact-close" aria-label="Close contact form">{{ partial "control-mark.html" "close" }}</button>
-    <h2 id="footerContactTitle">Get in touch</h2>
-    {{ partial "contact-form.html" (dict "prefix" "footerContact") }}
+<dialog id="footerContactPopup" class="footer-contact-popup ml-popup" aria-labelledby="footerContactTitle">
+  <button type="button" id="footerContactClose" class="ml-close" aria-label="Close contact form">{{ partial "control-mark.html" "close" }}</button>
+  <div class="ml-inner">
+    <h2 id="footerContactTitle" class="ml-heading" tabindex="-1" autofocus>Get in touch</h2>
+    {{ partial "contact-form.html" (dict "prefix" "footerContact" "newsletterStyle" true) }}
   </div>
 </dialog>
 <style>
-  .footer-contact-popup {
+  .ml-popup {
     position: fixed; inset: auto 0 0; margin: 0; padding: 0;
-    width: 100%; max-width: none; max-height: calc(100dvh - 1rem);
-    overflow: auto; overscroll-behavior: contain; border: 0;
-    border-top: 1px solid rgba(255,255,255,.08);
-    background: var(--glass-overlay, #0c0c0c); color: #f2f2f2;
+    width: 100%; max-width: none; max-height: 100dvh;
+    overflow: auto; border: 0; color: inherit;
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    filter: blur(8px);
+    pointer-events: none;
+    transition: opacity 0.9s ease, transform 0.9s ease, filter 0.9s ease;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    border-top: 1px solid rgba(0,0,0,0.08);
   }
-  .footer-contact-popup[open] { animation: contact-rise .9s ease both; }
-  .footer-contact-popup::backdrop {
-    background: rgba(0,0,0,.35);
-    backdrop-filter: blur(18px) brightness(.75);
+  .ml-popup::backdrop { background: transparent; }
+  .ml-popup.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+    pointer-events: all;
   }
-  .footer-contact-panel {
-    width: min(520px, 88vw); margin: auto;
-    padding: 1.8rem 0 max(1.5rem, env(safe-area-inset-bottom));
+  html.dark .ml-popup {
+    background: var(--glass-overlay);
+    backdrop-filter: blur(18px) brightness(0.75);
+    -webkit-backdrop-filter: blur(18px) brightness(0.75);
+    border-top-color: rgba(255,255,255,0.08);
   }
-  .footer-contact-panel h2 {
-    margin: 0 3rem .8rem 0; color: inherit;
-    font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  .ml-close {
+    position: absolute; top: 1rem; right: 1.5rem;
+    background: none; border: none; cursor: pointer;
+    font-size: 1.15rem; color: inherit; padding: 0.2rem; opacity: 0.4; transition: opacity 0.15s;
   }
-  .footer-contact-close {
-    position: absolute; top: .5rem; right: .75rem;
-    min-width: 44px; min-height: 44px; opacity: .55;
+  .ml-close:hover { opacity: 1; }
+  .ml-inner {
+    display: flex; flex-direction: column; align-items: center;
+    width: min(520px, 90vw); margin: 0 auto;
+    padding: 1.8rem 0 1.5rem;
+    box-sizing: border-box;
   }
-  .footer-contact-close:hover, .footer-contact-close:focus-visible { opacity: 1; }
-  .footer-contact-panel form { gap: .5rem; }
-  .footer-contact-panel .inq-field {
-    width: 100%; padding: .75rem 1rem; border-radius: 0;
-    background: #242424; border: 1px solid rgba(255,255,255,.22);
-    color: #fff; font: inherit; font-size: 16px; letter-spacing: .04em;
+  .ml-heading { font-size: 0.78rem !important; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; margin: 0 0 0.4rem; opacity: 0.9; width: 100%; }
+  .ml-form-wrap { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
+  .ml-input {
+    width: 100%; padding: 0.75rem 1rem; box-sizing: border-box;
+    font-family: inherit; font-size: 0.75rem; letter-spacing: 0.04em;
+    background: transparent; border: 1px solid rgba(0,0,0,0.22);
+    color: inherit; outline: none; transition: border-color 0.15s; border-radius: 0;
   }
-  .footer-contact-panel .inq-field::placeholder { color: inherit; opacity: .62; }
-  .footer-contact-panel [type="submit"] {
-    background: #111 !important; border: 1px solid rgba(255,255,255,.22); border-radius: 0 !important;
-    color: #fff; font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  .ml-input::placeholder { color: inherit; opacity: 0.62; font-size: 0.75rem; }
+  .ml-input:focus { border-color: rgba(0,0,0,0.6); }
+  html.dark .ml-input { border-color: rgba(255,255,255,0.22); }
+  html.dark .ml-input:focus { border-color: rgba(255,255,255,0.6); }
+  .ml-submit {
+    width: 100%; padding: 0.75rem 1rem; font-family: inherit; font-size: 0.76rem;
+    letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+    background: #111; color: #fff; border: none; border-radius: 0 !important; cursor: pointer;
+    transition: opacity 0.18s;
   }
-  .footer-contact-panel [type="submit"]:hover { background: #242424 !important; }
-  .footer-contact-panel :focus-visible { outline: 2px solid #ddd; outline-offset: 2px; }
-  @keyframes contact-rise {
-    from { transform: translateY(28px) scale(.97); opacity: 0; filter: blur(8px); }
-    to { transform: none; opacity: 1; filter: none; }
+  .ml-submit:hover { opacity: 0.75; }
+  html.dark .ml-popup button.ml-submit[type="submit"] {
+    background: #111 !important; color: #fff !important; border: 0 !important;
   }
+  .ml-popup .ml-heading:focus { outline: none; }
+  .ml-popup .ml-close { min-width: 44px; min-height: 44px; }
+  .ml-popup :is(button, .ml-input):focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+  .ml-popup .ml-input { font-size: 16px; }
+  .ml-popup textarea.ml-input { min-height: 5rem; }
   @media (max-width: 600px) {
-    .footer-contact-panel { padding-top: 1.5rem; }
+    .ml-inner { width: 88vw; padding: 1.5rem 0 1.3rem; }
+    .ml-close { top: 0.8rem; right: 1rem; }
+    .ml-heading { font-size: 0.72rem !important; }
+    .ml-submit { font-size: 0.7rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .footer-contact-popup[open] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ml-popup { transition: none; }
+  }
+
+  .ml-submit:disabled { opacity: 0.4; cursor: default; }
 </style>
 <script>
 (function () {
   const popup = document.getElementById("footerContactPopup");
   const trigger = document.getElementById("footerContactBtn");
+  let closing = false;
+
   trigger.addEventListener("click", () => {
-    if (!popup.open) popup.showModal();
+    if (popup.open) return;
+    popup.showModal();
+    // Commit the hidden state before starting the original slide transition.
+    void popup.offsetWidth;
+    popup.classList.add("open");
   });
-  document.getElementById("footerContactClose").addEventListener("click", () => popup.close());
-  popup.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+
+  function closePopup() {
+    if (closing || !popup.open) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      popup.close();
+      return;
+    }
+    closing = true;
+    popup.classList.remove("open");
+    setTimeout(() => popup.close(), 900);
+  }
+
+  document.getElementById("footerContactClose").addEventListener("click", closePopup);
+  popup.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closePopup();
+  });
+  popup.addEventListener("close", () => {
+    closing = false;
+    popup.classList.remove("open");
+    trigger.focus({ preventScroll: true });
+  });
 })();
 </script>
