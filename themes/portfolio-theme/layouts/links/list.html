@@ -483,4 +483,14 @@
 })();
 </script>
 
+<script>
+(function () {
+  var joinBtn = document.getElementById('joinNewsletterBtn');
+  if (joinBtn) {
+    joinBtn.addEventListener('click', function () {
+      window.openMailingPopup?.();
+    });
+  }
+})();
+</script>
 {{ end }}

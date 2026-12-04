@@ -1,62 +1,59 @@
-{{- $prefix := "contact" -}}
-{{- if reflect.IsMap . }}{{ $prefix = .prefix }}{{ end -}}
 <!--  All Rights Reserved - Louis Andrada - 2026 -->
 <!--   Webdesign by Jinah Park & Louis Andrada   -->
 <!--     AndradaMono Font by Louis Andrada       -->
 <!--       Codes by Louis Andrada                -->
 
-<div id="{{ $prefix }}SuccessMessage" class="hidden mb-6 text-green-600 font-medium text-center">
+<div id="contactSuccessMessage" class="hidden mb-6 text-green-600 font-medium text-center">
   Thank you — your message has been sent. I’ll get back to you soon.
 </div>
-<div id="{{ $prefix }}ErrorMessage" class="hidden mb-6 text-red-600 font-medium text-center">
+<div id="contactErrorMessage" class="hidden mb-6 text-red-600 font-medium text-center">
   Something went wrong sending your message. Please check your information and try again.
 </div>
 <form 
-  id="{{ $prefix }}Form"
-  class="grid grid-cols-1 gap-4{{ if .newsletterStyle }} ml-form-wrap{{ end }}"
+  id="contactForm"
+  class="grid grid-cols-1 gap-4"
 >
   <!-- reCAPTCHA v3 token -->
   <input type="hidden" name="g-recaptcha-response" class="recaptcha-token-field">
   <input 
     type="text" 
-    name="name" aria-label="Full name"
+    name="name" 
     placeholder="Full name*" 
-    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
+    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
     required
   />
   <input 
     type="email" 
-    name="email" aria-label="Email"
+    name="email" 
     placeholder="Email*" 
-    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
+    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
     required
   />
   <input 
     type="tel" 
-    name="phone" aria-label="Phone number"
+    name="phone" 
     placeholder="Phone number*" 
-    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
+    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
     required
   />
   <textarea 
-    name="message" aria-label="Your message"
+    name="message" 
     placeholder="Your message...*"
     rows="5"
-    class="inq-field{{ if .newsletterStyle }} ml-input{{ else }} border bg-gray-100 border-gray-300 rounded p-3{{ end }}"
+    class="inq-field border bg-gray-100 border-gray-300 rounded p-3"
     required
   ></textarea>
   <button 
     type="submit"
-    class="{{ if .newsletterStyle }}ml-submit{{ else }}px-6 py-3 bg-[#575757] text-white rounded-lg font-medium hover:bg-[#9a9a9a] transition{{ end }}"
+    class="px-6 py-3 bg-[#575757] text-white rounded-lg font-medium hover:bg-[#9a9a9a] transition"
   >
     Send Message
   </button>
 </form>
 <script>
-(function () {
-const form = document.getElementById({{ printf "%sForm" $prefix }});
-const successMessage = document.getElementById({{ printf "%sSuccessMessage" $prefix }});
-const errorMessage = document.getElementById({{ printf "%sErrorMessage" $prefix }});
+const form = document.getElementById("contactForm");
+const successMessage = document.getElementById("contactSuccessMessage");
+const errorMessage = document.getElementById("contactErrorMessage");
 const submitBtn = form.querySelector('button[type="submit"]');
 
 form.addEventListener("submit", async function(event) {
@@ -66,7 +63,7 @@ form.addEventListener("submit", async function(event) {
   // this partial's <script> runs before the page's own mobile-submit
   // button (defined after the partial's include point) exists in the
   // DOM, so caching it at the top would silently capture null forever.
-  const mobileBtn = document.querySelector('.inq-mobile-submit[data-target="' + form.id + '"]');
+  const mobileBtn = document.querySelector('.inq-mobile-submit[data-target="contactForm"]');
   const triggerButtons = [submitBtn, mobileBtn].filter(Boolean);
   const originalLabels = triggerButtons.map(function(b){ return b.textContent; });
 
@@ -161,5 +158,4 @@ form.addEventListener("submit", async function(event) {
     await failAndRestore("There was an error. Please try again later.");
   }
 });
-})();
 </script>
