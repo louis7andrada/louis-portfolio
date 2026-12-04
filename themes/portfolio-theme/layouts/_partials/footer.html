@@ -192,6 +192,24 @@
     .ml-heading { font-size: 0.72rem !important; }
     .ml-submit { font-size: 0.7rem; }
   }
+  html.dark #footerContactPopup {
+    border-top: 0;
+    background: linear-gradient(180deg, rgba(10,10,10,.12), rgba(10,10,10,.86) 5rem);
+    mask-image: linear-gradient(180deg, transparent, #000 1.5rem);
+  }
+  #footerContactPopup .ml-inner { padding-top: 2rem; }
+  html.dark #footerContactPopup .ml-input,
+  html.dark #footerContactPopup .ml-submit[type="submit"] {
+    border: 0 !important;
+    background: radial-gradient(ellipse closest-side, rgba(232,232,232,.18) 0 58%, transparent 100%) !important;
+  }
+  html.dark #footerContactPopup textarea.ml-input {
+    background: radial-gradient(ellipse closest-side, rgba(232,232,232,.18) 0 65%, transparent 100%) !important;
+  }
+  html.dark #footerContactPopup .ml-input:focus,
+  html.dark #footerContactPopup .ml-submit[type="submit"]:hover {
+    box-shadow: inset 0 0 18px rgba(232,232,232,.12);
+  }
   @media (prefers-reduced-motion: reduce) {
     .ml-popup { transition: none; }
   }
