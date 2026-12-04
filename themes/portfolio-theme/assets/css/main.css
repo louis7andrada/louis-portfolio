@@ -502,6 +502,9 @@
     filter: invert(1) blur(72px) saturate(0.35) brightness(0.66);
   }
 
+  /* The homepage newsletter rises from the footer. Keep its fog behind it. */
+  body.page-links #siteMirrorPopup .fx-inner:has(.ml-popup) { transform: none; }
+
   /* About: needs its own background filled in (see the clone-building
      script) just to have anything opaque to invert at all, but that
      alone already pushes it much brighter than the rest of the site —
