@@ -102,14 +102,17 @@
     document.body.appendChild(o);
     var gone = false, timer;
     // After a click into full screen the way out is two seconds longer (Louis, council #16007: "the fullscreen is a bit too
-    // fast so let's add two more seconds"): one more second for the message to dissolve, one more for the black to lift.
+    // fast so let's add two more seconds"): the message (and the eye) dissolve one second slower, and the black, which starts
+    // lifting at 60% of that, 1.4 s slower, so the black is gone exactly two seconds later (Tessera measured 1.5 s with +1 s each).
     function go(full) { // the message dissolves, then the black lifts into the page
       if (gone) return; gone = true; clearTimeout(timer);
       document.removeEventListener("keydown", key, true);
       var out = MSG_OUT, lift = LIFT;
       if (full && !still) {
-        out += 1000; lift += 1000;
+        out += 1000; lift += 1400;
         b.style.transition = "opacity " + out + "ms ease, filter " + out + "ms ease";
+        var eye = o.querySelector && o.querySelector("#fsInviteEye");
+        if (eye) eye.style.transition = "opacity " + out + "ms ease";
         o.style.transition = "opacity " + lift + "ms ease";
       }
       o.classList.add("fs-gone");
