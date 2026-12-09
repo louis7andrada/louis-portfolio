@@ -7,7 +7,44 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, #fff 0 1px, #d0caca 2px, #5e5d5d 5px, #222 18px, transparent 60px);
   }
+  /* Louis, council #16007, #16825, #16826: the light at the middle of the screen, its glow behind it and not inverted,
+     not a perfect dot, and layers and layers of lit fog over the whole page. */
+  /* The section starts under the 64px header and is 75svh tall: its middle is 12.5svh - 64px above the screen's. */
+  .azrael-light { isolation: isolate; }
+  /* The light: not a perfect dot, a few lights a hair apart, uneven, under a grain that fades out with it.
+     Nothing moves: any motion here made the browser repaint the header glass over it every frame (Cairn, council #16835). */
+  .azrael-light::before {
+    z-index: 1;
+    transform: translateY(calc(12.5svh - 64px));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cmask id='m'%3E%3Crect width='110' height='110' fill='url(%23g)'/%3E%3C/mask%3E%3Crect width='110' height='110' filter='url(%23n)' mask='url(%23m)'/%3E%3C/svg%3E") center / 110px 110px no-repeat,
+      radial-gradient(ellipse 1.6px 1.2px at calc(50% - 0.6px) calc(50% + 0.4px), #fff 0 60%, transparent 100%),
+      radial-gradient(ellipse 3px 2.2px at calc(50% + 1px) calc(50% - 0.8px), rgba(255,250,244,.85), transparent 100%),
+      radial-gradient(ellipse 7px 5.5px at calc(50% - 1.5px) calc(50% + 1px), rgba(232,224,224,.55), transparent 100%),
+      radial-gradient(ellipse 15px 18px at calc(50% + 2px) calc(50% - 1px), rgba(150,146,146,.45), transparent 100%),
+      radial-gradient(ellipse 34px 30px at calc(50% - 3px) calc(50% + 2px), rgba(80,78,78,.5), transparent 100%),
+      radial-gradient(circle at center, rgba(44,44,44,.6) 0, rgba(40,40,40,.3) 50px, transparent 80px);
+  }
+  /* Its fog: layers and layers of lit fog over the whole screen, rings around the light, torn by the site's noise. */
+  .azrael-light::after {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(90,90,90,.16) 0, transparent 22vmax),
+      repeating-radial-gradient(circle at 50% 50%, rgba(120,120,120,.10) 0, rgba(120,120,120,.02) 4.5vmax, rgba(120,120,120,.09) 9vmax),
+      radial-gradient(ellipse 80vmax 75vmax at 51% 49%, rgba(70,70,70,.32) 0, rgba(45,45,45,.18) 45%, transparent 100%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0,0,0,.75) 25vmax, rgba(0,0,0,.25) 60vmax, transparent 85vmax),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0,0,0,.75) 25vmax, rgba(0,0,0,.25) 60vmax, transparent 85vmax),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%, 700px 700px; mask-size: 100% 100%, 700px 700px;
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    filter: blur(6px);
+  }
+  /* The fog copies behind the page: upright and not inverted, so the glow is the light's own, behind it. The fixed fog is
+     painted once, by the page itself, not again inside the copies. */
+  body:has(.azrael-light) #siteMirrorClone { filter: blur(72px) saturate(0.35) brightness(0.9); }
+  body:has(.azrael-light) #siteMirrorClone .fx-inner { transform: none; }
+  :is(#siteMirror, #headerBleed, #footerBleed, #headerMirrorEcho, #footerMirrorEcho) .azrael-light::after { display: none; }
 </style>
 {{ end }}
