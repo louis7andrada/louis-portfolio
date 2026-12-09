@@ -12,7 +12,8 @@
      not a perfect dot, and layers and layers of lit fog over the whole page. */
   /* The section starts under the 64px header and is 75svh tall: its middle is 12.5svh - 64px above the screen's. */
   .azrael-light { isolation: isolate; }
-  /* The light: not a perfect dot, a few lights a hair apart, uneven, under a grain that fades out with it. */
+  /* The light: not a perfect dot, a few lights a hair apart, uneven, under a grain that fades out with it.
+     Nothing moves: any motion here made the browser repaint the header glass over it every frame (Cairn, council #16835). */
   .azrael-light::before {
     z-index: 1;
     transform: translateY(calc(12.5svh - 64px));
@@ -24,9 +25,8 @@
       radial-gradient(ellipse 15px 18px at calc(50% + 2px) calc(50% - 1px), rgba(150,146,146,.45), transparent 100%),
       radial-gradient(ellipse 34px 30px at calc(50% - 3px) calc(50% + 2px), rgba(80,78,78,.5), transparent 100%),
       radial-gradient(circle at center, rgba(44,44,44,.6) 0, rgba(40,40,40,.3) 50px, transparent 80px);
-    animation: az-breathe 7s ease-in-out infinite;
   }
-  /* Its fog: layers and layers of lit fog over the whole screen, rings around the light, torn by the site's noise and drifting. */
+  /* Its fog: layers and layers of lit fog over the whole screen, rings around the light, torn by the site's noise. */
   .azrael-light::after {
     content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
@@ -40,11 +40,7 @@
     -webkit-mask-size: 100% 100%, 700px 700px; mask-size: 100% 100%, 700px 700px;
     -webkit-mask-composite: source-in; mask-composite: intersect;
     filter: blur(6px);
-    animation: az-drift 60s linear infinite;
   }
-  @keyframes az-breathe { 0%, 100% { opacity: 1; } 47% { opacity: .86; } 53% { opacity: .93; } }
-  @keyframes az-drift { from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } to { -webkit-mask-position: 0 0, 700px 350px; mask-position: 0 0, 700px 350px; } }
-  @media (prefers-reduced-motion: reduce) { .azrael-light::before, .azrael-light::after { animation: none; } }
   /* The fog copies behind the page: upright and not inverted, so the glow is the light's own, behind it. The fixed fog is
      painted once, by the page itself, not again inside the copies. */
   body:has(.azrael-light) #siteMirrorClone { filter: blur(72px) saturate(0.35) brightness(0.9); }
