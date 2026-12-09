@@ -8,7 +8,7 @@ function setup(stored, shared, supported = true) {
   function element() {
     const listeners = new Map(), classes = new Set();
     return {
-      listeners, classes, children: [],
+      listeners, classes, children: [], style: {},
       classList: { add(c) { classes.add(c); if (c === 'fs-gone') gone++; if (c === 'fs-lift') lifted++; }, remove(c) { classes.delete(c); } },
       addEventListener(type, callback) { listeners.set(type, callback); },
       appendChild(child) { this.children.push(child); }, remove() {}, focus() {}, contains() { return false; }
@@ -66,7 +66,9 @@ message.listeners.get('click')({ stopPropagation() {} });
 assert.equal(test.asked(), 1);
 assert.equal(liftMs, null, 'the black waits for the message to dissolve');
 test.run(); test.run();
-assert.ok(liftMs > 0);
+assert.equal(liftMs, 2800, 'after a click into full screen the black lifts one second slower (Louis #16007)');
+assert.match(test.screens[0].style.transition, /2800ms/);
+assert.match(message.style.transition, /3400ms/, 'and the message dissolves one second slower');
 test.run(700);
 assert.equal(test.screens.length, 1, 'the poll does not show it twice');
 // Waiting: the message goes by itself after it has arrived and held 6 s; no full screen.

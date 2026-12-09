@@ -101,24 +101,32 @@
     o.appendChild(b);
     document.body.appendChild(o);
     var gone = false, timer;
-    function go() { // the message dissolves, then the black lifts into the page
+    // After a click into full screen the way out is two seconds longer (Louis, council #16007: "the fullscreen is a bit too
+    // fast so let's add two more seconds"): one more second for the message to dissolve, one more for the black to lift.
+    function go(full) { // the message dissolves, then the black lifts into the page
       if (gone) return; gone = true; clearTimeout(timer);
       document.removeEventListener("keydown", key, true);
+      var out = MSG_OUT, lift = LIFT;
+      if (full && !still) {
+        out += 1000; lift += 1000;
+        b.style.transition = "opacity " + out + "ms ease, filter " + out + "ms ease";
+        o.style.transition = "opacity " + lift + "ms ease";
+      }
       o.classList.add("fs-gone");
       setTimeout(function () {
         o.classList.add("fs-lift");
-        try { if (onLift) onLift(LIFT); } catch (e) {}
-        setTimeout(function () { o.remove(); }, LIFT + 100);
-      }, Math.round(MSG_OUT * 0.6)); // the black starts lifting while the last of the message is still dissolving
+        try { if (onLift) onLift(lift); } catch (e) {}
+        setTimeout(function () { o.remove(); }, lift + 100);
+      }, Math.round(out * 0.6)); // the black starts lifting while the last of the message is still dissolving
     }
-    function key(e) { if (e.key === "Escape") go(); }
+    function key(e) { if (e.key === "Escape") go(false); }
     b.addEventListener("click", function (e) {
       e.stopPropagation();
       if (gone) return;
       try { var p = request.call(root); if (p && p.catch) p.catch(function () {}); } catch (e2) {} // refused: it just goes on
-      go();
+      go(true);
     });
-    o.addEventListener("click", function () { go(); }); // anywhere else on the black: on without full screen
+    o.addEventListener("click", function () { go(false); }); // anywhere else on the black: on without full screen
     document.addEventListener("keydown", key, true);
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       o.classList.remove("fs-from-page");
@@ -126,7 +134,7 @@
         if (gone) return; // already clicked away or Escaped before the message came (Ilo, PR #44)
         o.classList.add("fs-shown");
         try { b.focus({ preventScroll: true }); } catch (e) {}
-        timer = setTimeout(go, MSG_IN + HOLD);
+        timer = setTimeout(function () { go(false); }, MSG_IN + HOLD);
       }, fromDoor ? 0 : BLACK_IN);
     }); });
     return true;
