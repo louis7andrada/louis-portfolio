@@ -123,8 +123,8 @@
     <p class="ml-heading">Join the List</p>
     <p class="ml-body">Be the first to know when new pieces are released. Subscribers will also receive personal invitations to upcoming art shows and private events.</p>
     <div class="ml-form-wrap">
-      <input type="email" id="mlEmail" class="ml-input" placeholder="Email address" autocomplete="email" required />
-      <button type="button" id="mlSubmit" class="ml-submit">Subscribe</button>
+      <div class="ml-cloud"><input type="email" id="mlEmail" class="ml-input" placeholder="Email address" autocomplete="email" required /></div>
+      <div class="ml-cloud ml-cloud-ink"><button type="button" id="mlSubmit" class="ml-submit">Subscribe</button></div>
     </div>
     <p class="ml-note" id="mlNote">Unsubscribe anytime. Read our <a href="/privacy/" class="ml-privacy-link" target="_blank" rel="noopener">privacy policy</a> to learn about your rights and the use of your personal information.</p>
   </div>
@@ -144,7 +144,18 @@
     background: rgba(255,255,255,0.75);
     backdrop-filter: blur(14px) saturate(1.1);
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    border-top: 1px solid rgba(0,0,0,0.08);
+    /* No line on top (Louis, council #16008: "fog is not defined"): the panel
+       rises 70px higher than its words and that band frays into the page
+       through the header's own noise edge, turned upside down. */
+    padding-top: 70px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='110' viewBox='0 0 900 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.42' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='-100' y='-30' width='1100' height='230'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.007 0.02' numOctaves='2' seed='5' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='44' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect x='-100' y='0' width='1100' height='180' fill='url(%23g)' filter='url(%23w)'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='110' viewBox='0 0 900 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.42' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='-100' y='-30' width='1100' height='230'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.007 0.02' numOctaves='2' seed='5' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='44' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect x='-100' y='0' width='1100' height='180' fill='url(%23g)' filter='url(%23w)'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    -webkit-mask-size: 100% 120px, 100% calc(100% - 110px);
+    mask-size: 100% 120px, 100% calc(100% - 110px);
+    -webkit-mask-position: top, bottom;
+    mask-position: top, bottom;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
   .ml-popup.open {
     opacity: 1;
@@ -156,10 +167,9 @@
     background: var(--glass-overlay);
     backdrop-filter: blur(18px) brightness(0.75);
     -webkit-backdrop-filter: blur(18px) brightness(0.75);
-    border-top-color: rgba(255,255,255,0.08);
   }
   .ml-close {
-    position: absolute; top: 1rem; right: 1.5rem;
+    position: absolute; top: calc(70px + 1rem); right: 1.5rem;
     background: none; border: none; cursor: pointer;
     font-size: 1.15rem; color: inherit; padding: 0.2rem; opacity: 0.4; transition: opacity 0.15s;
   }
@@ -173,23 +183,41 @@
   .ml-heading { font-size: 0.78rem !important; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; margin: 0 0 0.4rem; opacity: 0.9; width: 100%; }
   .ml-body { font-size: 0.75rem !important; line-height: 1.6; letter-spacing: 0.01em; opacity: 0.62; margin: 0 0 1rem; width: 100%; }
   .ml-form-wrap { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
+  /* The email field and Subscribe are clouds, not boxes (#16008): the line
+     is gone and each sits on an island of the site's own cloud mask
+     (--island-mask, main.css), so its edges fray like the filter islands. */
+  .ml-cloud { position: relative; isolation: isolate; }
+  .ml-cloud::before {
+    content: ""; position: absolute; inset: -12px -34px; z-index: -1; pointer-events: none;
+    background: rgba(0,0,0,0.07);
+    -webkit-mask-image: var(--island-mask); mask-image: var(--island-mask);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    transition: background-color 0.25s ease;
+  }
+  html.dark .ml-cloud::before { background: rgba(255,255,255,0.07); }
+  .ml-cloud:focus-within::before { background: rgba(0,0,0,0.14); }
+  html.dark .ml-cloud:focus-within::before { background: rgba(255,255,255,0.14); }
+  /* Subscribe keeps its near-black ink (#47) and white letters, as a cloud */
+  .ml-cloud-ink::before, html.dark .ml-cloud-ink::before { background: rgba(17,17,17,0.92); inset: -14px -40px; }
+  .ml-cloud-ink:hover::before, html.dark .ml-cloud-ink:hover::before { background: rgba(17,17,17,0.7); }
+  .ml-cloud-ink:focus-within::before, html.dark .ml-cloud-ink:focus-within::before { background: #111; }
   .ml-input {
     width: 100%; padding: 0.75rem 1rem; box-sizing: border-box;
-    font-family: inherit; font-size: 0.75rem; letter-spacing: 0.04em;
-    background: transparent; border: 1px solid rgba(0,0,0,0.22);
-    color: inherit; outline: none; transition: border-color 0.15s; border-radius: 0;
+    font-family: inherit; font-size: 0.75rem; letter-spacing: 0.04em; text-align: center;
+    background: transparent; border: none;
+    color: inherit; outline: none; border-radius: 0;
   }
   .ml-input::placeholder { color: inherit; opacity: 0.62; font-size: 0.75rem; }
-  .ml-input:focus { border-color: rgba(0,0,0,0.6); }
-  html.dark .ml-input { border-color: rgba(255,255,255,0.22); }
-  html.dark .ml-input:focus { border-color: rgba(255,255,255,0.6); }
+  /* main.css gives every dark-mode input a grey box (!important); this one is a cloud */
+  html.dark .ml-input { background-color: transparent !important; }
   .ml-submit {
     width: 100%; padding: 0.75rem 1rem; font-family: inherit; font-size: 0.76rem;
     letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
-    background: #111; color: #fff; border: none; border-radius: 0 !important; cursor: pointer;
+    background: transparent; color: #fff; border: none; border-radius: 0 !important; cursor: pointer;
     transition: opacity 0.18s;
   }
-  .ml-submit:hover { opacity: 0.75; }
+  .ml-submit:focus-visible { outline: none; text-shadow: 0 0 10px rgba(255,255,255,0.6); }
   .ml-submit:disabled { opacity: 0.4; cursor: default; }
   .ml-note { margin: 0; font-size: 0.6rem !important; letter-spacing: 0.02em; opacity: 0.42; line-height: 1.65; width: 100%; }
   .ml-note.success { opacity: 0.85; font-size: 0.68rem !important; }
@@ -205,7 +233,7 @@
   }
   @media (max-width: 600px) {
     .ml-inner { width: 88vw; padding: 1.5rem 0 1.3rem; }
-    .ml-close { top: 0.8rem; right: 1rem; }
+    .ml-close { top: calc(70px + 0.8rem); right: 1rem; }
     .ml-heading { font-size: 0.72rem !important; }
     .ml-body { font-size: 0.7rem !important; }
     .ml-input { font-size: 0.7rem; }
