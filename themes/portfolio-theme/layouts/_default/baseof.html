@@ -341,6 +341,10 @@
     // ══════════════════════════════════════════════════════════════════════
     window.checkHuman = function () {
       var check = (async function () {
+        // The footer form fetches Google's script on first open (footer.html): a quick send waits for it, briefly.
+        if (typeof grecaptcha === "undefined" && window.recaptchaLoad) {
+          await Promise.race([window.recaptchaLoad, new Promise(function (r) { setTimeout(r, 4000); })]);
+        }
         if (typeof grecaptcha === "undefined" || typeof RECAPTCHA_SITE_KEY === "undefined") return { human: true, token: null };
         await new Promise(function (resolve) { grecaptcha.ready(resolve); });
         var token = await grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "submit" });
@@ -360,18 +364,17 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <!-- reCAPTCHA v3 — only pages with a form (or that otherwise call
-       grecaptcha.execute) actually need this: inquiry and
-       unsubscribe. Loading it site-wide was a render-blocking script
-       (no async/defer) on every other page for no functional reason;
-       `defer` here plus this gate removes it entirely from the rest. -->
+  <!-- reCAPTCHA v3: loaded up front only on the pages built around a form (inquiry,
+       unsubscribe). Every other page has only the footer's Get in touch form, which
+       loads it the first time it is opened (footer.html), so no page pays for Google's
+       script, or tells Google about the visit, before someone wants to write. -->
   {{ if or (eq .Type "inquiry") (eq .Type "unsubscribe") }}
   <script defer src="https://www.google.com/recaptcha/api.js?render={{ .Site.Params.recaptcha_site_key }}"></script>
+  {{ end }}
   <script>
     const RECAPTCHA_SITE_KEY = "{{ .Site.Params.recaptcha_site_key }}";
     window.APP_CONFIG = { googleScriptUrl: "{{ .Site.Params.webhook_url }}" };
   </script>
-  {{ end }}
 
 {{- /* Scatter grids keep their pictures hidden until layout() has placed them (main.css,
      .aw-ready); without JavaScript nothing places them, so show them as they are. */}}

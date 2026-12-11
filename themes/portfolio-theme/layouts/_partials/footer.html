@@ -13,8 +13,8 @@
     <span class="footer-legal"><a href="/license/">License</a> · <a href="/privacy/">Privacy</a></span>
   </span>
 
-  <button type="button" id="footerJoinNewsletterBtn" class="footer-join-newsletter text-[10px]">
-    Join the List
+  <button type="button" id="footerContactBtn" aria-controls="mlPopup" aria-expanded="false" class="footer-join-newsletter text-[10px]">
+    Get in touch
   </button>
 
   <span class="text-right leading-tight text-[8px]">
@@ -26,7 +26,7 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    /* sits directly above the centered "Join the List" button */
+    /* sits directly above the centered "Get in touch" button */
     transform: translate(-50%, calc(-100% - 10px));
     opacity: 0.8;
     transition: opacity 0.15s ease, filter 0.25s ease;
@@ -65,7 +65,7 @@
   .footer-join-newsletter:hover { opacity: 1; }
 
   /* License · Privacy — a second, smaller line under the copyright, styled
-     like "Join the List". Kept off the copyright line itself: on one line it
+     like "Get in touch". Kept off the copyright line itself: on one line it
      runs into the absolutely-centred Join button at tablet widths.
      Absolutely positioned into the footer's own bottom padding so the footer
      keeps its exact height: single artwork/book pages are sized to fill the
@@ -117,16 +117,11 @@
      The popup, styles, and submit handler live here only.
      Pages add their own trigger logic via window.openMailingPopup.
      ═══════════════════════════════════════════════════ -->
-<div id="mlPopup" class="ml-popup" role="complementary" aria-label="Join the mailing list">
-  <button class="ml-close" id="mlClose" aria-label="Close">{{ partial "control-mark.html" "close" }}</button>
+<div id="mlPopup" class="ml-popup" role="region" aria-labelledby="footerContactTitle" inert>
+  <button type="button" class="ml-close" id="mlClose" aria-label="Close contact form">{{ partial "control-mark.html" "close" }}</button>
   <div class="ml-inner">
-    <p class="ml-heading">Join the List</p>
-    <p class="ml-body">Be the first to know when new pieces are released. Subscribers will also receive personal invitations to upcoming art shows and private events.</p>
-    <div class="ml-form-wrap">
-      <div class="ml-cloud"><input type="email" id="mlEmail" class="ml-input" placeholder="Email address" autocomplete="email" required /></div>
-      <div class="ml-cloud ml-cloud-ink"><button type="button" id="mlSubmit" class="ml-submit">Subscribe</button></div>
-    </div>
-    <p class="ml-note" id="mlNote">Unsubscribe anytime. Read our <a href="/privacy/" class="ml-privacy-link" target="_blank" rel="noopener">privacy policy</a> to learn about your rights and the use of your personal information.</p>
+    <h2 class="ml-heading" id="footerContactTitle" tabindex="-1">Get in touch</h2>
+    {{ partial "contact-form.html" (dict "prefix" "footerContact" "footer" true) }}
   </div>
 </div>
 
@@ -157,6 +152,20 @@
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
+  #mlPopup { max-height: 100dvh; overflow-y: auto; }
+  #mlPopup .ml-input { font-size: 16px; }
+  /* The contact form is four fields tall, so it covers the page's words where the one email
+     field never did: a denser fog keeps them from reading through the fields, the heading sits
+     on the fields' axis, and the textarea has no resize grip in the corner. */
+  #mlPopup textarea { resize: none; }
+  #mlPopup .ml-heading { text-align: center; }
+  #mlPopup.ml-popup { background: rgba(255,255,255,0.9); }
+  html.dark #mlPopup.ml-popup { background: rgba(10,10,10,0.9); }
+  /* Lite mode (main.css) drops every backdrop blur, but gives it back to popups that only paint while
+     open; this is one of them, so the page behind the form is fog, not legible words. */
+  html.fx-lite #mlPopup.open { -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; }
+  #footerContactTitle:focus { outline: none; }
+  html.dark #mlPopup button.ml-submit[type="submit"] { background: transparent !important; border: 0 !important; }
   .ml-popup.open {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -181,7 +190,6 @@
     box-sizing: border-box;
   }
   .ml-heading { font-size: 0.78rem !important; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; margin: 0 0 0.4rem; opacity: 0.9; width: 100%; }
-  .ml-body { font-size: 0.75rem !important; line-height: 1.6; letter-spacing: 0.01em; opacity: 0.62; margin: 0 0 1rem; width: 100%; }
   .ml-form-wrap { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
   /* The email field and Subscribe are clouds, not boxes (#16008): the line
      is gone and each sits on an island of the site's own cloud mask
@@ -219,326 +227,51 @@
   }
   .ml-submit:focus-visible { outline: none; text-shadow: 0 0 10px rgba(255,255,255,0.6); }
   .ml-submit:disabled { opacity: 0.4; cursor: default; }
-  .ml-note { margin: 0; font-size: 0.6rem !important; letter-spacing: 0.02em; opacity: 0.42; line-height: 1.65; width: 100%; }
-  .ml-note.success { opacity: 0.85; font-size: 0.68rem !important; }
-  .ml-note.error { opacity: 0.85; color: #c0392b; font-size: 0.68rem !important; }
-  html.dark .ml-note.error { color: #e74c3c; }
-  .ml-privacy-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-  .ml-privacy-link:hover { opacity: 0.5; }
   @media (max-width: 900px) {
-    .ml-body { font-size: 0.73rem !important; }
     .ml-input { font-size: 0.73rem; }
     .ml-input::placeholder { font-size: 0.73rem; }
-    .ml-note { font-size: 0.58rem !important; }
   }
   @media (max-width: 600px) {
     .ml-inner { width: 88vw; padding: 1.5rem 0 1.3rem; }
     .ml-close { top: calc(70px + 0.8rem); right: 1rem; }
     .ml-heading { font-size: 0.72rem !important; }
-    .ml-body { font-size: 0.7rem !important; }
     .ml-input { font-size: 0.7rem; }
     .ml-input::placeholder { font-size: 0.7rem; }
     .ml-submit { font-size: 0.7rem; }
-    .ml-note { font-size: 0.56rem !important; }
   }
 </style>
 
 <script>
 (function () {
-  const popup     = document.getElementById('mlPopup');
-  const closeBtn  = document.getElementById('mlClose');
-  const emailEl   = document.getElementById('mlEmail');
-  const submitBtn = document.getElementById('mlSubmit');
-  const noteEl    = document.getElementById('mlNote');
-  const footerBtn = document.getElementById('footerJoinNewsletterBtn');
+  const popup = document.getElementById("mlPopup");
+  const trigger = document.getElementById("footerContactBtn");
+  const heading = document.getElementById("footerContactTitle");
 
-  if (!popup) return;
-
-  function openPopup() {
-    const overlay = document.getElementById('filterOverlay');
-    if (document.getElementById('arwModal')?.classList.contains('open')) return;
-    if (overlay && overlay.classList.contains('open')) return;
-    if (popup.classList.contains('open')) return;
-    popup.classList.add('open');
+  function close() {
+    popup.classList.remove("open");
+    popup.inert = true;
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.focus({ preventScroll: true });
   }
 
-  function closePopup() {
-    popup.classList.remove('open');
-    try {
-      const raw = localStorage.getItem('la-ml-status');
-      const s   = raw ? JSON.parse(raw) : {};
-      if (s.status !== 'subscribed') {
-        localStorage.setItem('la-ml-status', JSON.stringify({ status: 'dismissed', ts: Date.now() }));
-      }
-    } catch {}
-  }
-
-  window.openMailingPopup = openPopup;
-
-  if (closeBtn) {
-    closeBtn.addEventListener('click', closePopup);
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && popup.classList.contains('open')) {
-      closePopup();
+  trigger.addEventListener("click", () => {
+    // Google's check is fetched only now, the first time the form is wanted (baseof.html).
+    if (typeof grecaptcha === "undefined" && !document.getElementById("recaptchaScript")) {
+      const s = document.createElement("script");
+      s.id = "recaptchaScript";
+      s.async = true;
+      s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RECAPTCHA_SITE_KEY);
+      window.recaptchaLoad = new Promise((resolve) => { s.onload = resolve; s.onerror = resolve; });
+      document.head.appendChild(s);
     }
+    popup.inert = false;
+    popup.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+    heading.focus({ preventScroll: true });
   });
-
-  if (footerBtn) {
-    footerBtn.addEventListener('click', openPopup);
-  }
-
-  /* ══════════════════════════════════════════════════════
-     SUBMIT CONVERGENCE — same behavior as the inquiry forms,
-     self-contained here since this footer script doesn't share
-     scope with that page's script. Only ever touches the email
-     field's actual typed value — never the placeholder.
-     Every position is measured live via getBoundingClientRect()
-     at the moment of use, so it's correct at whatever screen
-     size / layout is currently active — no cached coordinates.
-     ══════════════════════════════════════════════════════ */
-  function buildCharOverlayFromField(fieldEl) {
-    const val = fieldEl.value;
-    if (!val || !val.trim()) return null;
-    const rect = fieldEl.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return null;
-    const cs = getComputedStyle(fieldEl);
-
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.left = rect.left + 'px';
-    overlay.style.top = rect.top + 'px';
-    overlay.style.width = rect.width + 'px';
-    overlay.style.height = rect.height + 'px';
-    overlay.style.font = cs.font;
-    overlay.style.color = cs.color;
-    overlay.style.lineHeight = cs.lineHeight;
-    overlay.style.letterSpacing = cs.letterSpacing;
-    overlay.style.display = 'flex';
-    overlay.style.alignItems = 'center';
-    overlay.style.whiteSpace = 'pre';
-    overlay.style.pointerEvents = 'none';
-    overlay.style.zIndex = '9999';
-    document.body.appendChild(overlay);
-
-    Array.from(val).forEach((ch) => {
-      const span = document.createElement('span');
-      span.textContent = ch === ' ' ? '\u00A0' : ch;
-      span.style.display = 'inline-block';
-      overlay.appendChild(span);
-    });
-
-    return overlay;
-  }
-
-  function animateSpanToward(el, originX, originY, targetX, targetY, bucket) {
-    const dx = targetX - originX;
-    const dy = targetY - originY;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-
-    // Curved "gravity" path, same as the inquiry forms — bigger swing
-    // for pieces starting farther away, randomized direction.
-    const curviness = (Math.random() * 2 - 1) * Math.min(dist * 0.35, 160);
-    const nx = dist ? -dy / dist : 0;
-    const ny = dist ? dx / dist : 0;
-    const midX = dx * 0.5 + nx * curviness;
-    const midY = dy * 0.5 + ny * curviness;
-
-    const duration = 1100 + Math.random() * 900; // ~1.1–2.0s
-    const delay = Math.min(dist / 2400, 0.4) * 1000 + Math.random() * 150;
-
-    const anim = el.animate([
-      { transform: 'translate(0px,0px) scale(1)', opacity: 1, filter: 'blur(0px)', offset: 0 },
-      { transform: `translate(${midX}px,${midY}px) scale(0.7)`, opacity: 0.6, filter: 'blur(2px)', offset: 0.55 },
-      { transform: `translate(${dx}px,${dy}px) scale(0.05)`, opacity: 0, filter: 'blur(9px)', offset: 1 }
-    ], {
-      duration,
-      delay,
-      easing: 'cubic-bezier(0.55, 0.06, 0.68, 0.19)',
-      fill: 'forwards'
-    });
-
-    bucket.push(anim);
-  }
-
-  function runSimpleFieldFade(fieldEl) {
-    const FADE_MS = 900;
-    if (!fieldEl || !fieldEl.value || !fieldEl.value.trim()) {
-      return { finished: Promise.resolve(), restore() {}, reverseAndRestore: () => Promise.resolve() };
-    }
-    fieldEl.style.transition = `opacity ${FADE_MS}ms ease, filter ${FADE_MS}ms ease`;
-    void fieldEl.offsetWidth; // force reflow so the transition actually triggers
-    requestAnimationFrame(() => {
-      fieldEl.style.opacity = '0';
-      fieldEl.style.filter = 'blur(6px)';
-    });
-    return {
-      finished: new Promise((resolve) => setTimeout(resolve, FADE_MS + 50)),
-      restore() {
-        fieldEl.style.transition = 'none';
-        fieldEl.style.opacity = '';
-        fieldEl.style.filter = '';
-        void fieldEl.offsetWidth;
-        fieldEl.style.transition = '';
-      },
-      reverseAndRestore() {
-        return new Promise((resolve) => {
-          fieldEl.style.opacity = '';
-          fieldEl.style.filter = '';
-          setTimeout(() => { fieldEl.style.transition = ''; resolve(); }, FADE_MS + 50);
-        });
-      }
-    };
-  }
-
-  function runFieldConvergence(fieldEl, triggerBtn) {
-    const noop = { finished: Promise.resolve(), restore() {}, reverseAndRestore: () => Promise.resolve() };
-    if (!fieldEl || !triggerBtn) return noop;
-
-    // No Web Animations API → straight to the simple fade.
-    if (typeof triggerBtn.animate !== 'function') {
-      return runSimpleFieldFade(fieldEl);
-    }
-
-    try {
-      // Dismiss any mobile keyboard and let the resulting layout reflow
-      // settle BEFORE measuring anything, so positions aren't stale.
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      void document.body.offsetWidth;
-
-      const targetRect = triggerBtn.getBoundingClientRect();
-      const targetX = targetRect.left + targetRect.width / 2;
-      const targetY = targetRect.top + targetRect.height / 2;
-
-      const overlay = buildCharOverlayFromField(fieldEl);
-      if (!overlay) return noop; // nothing typed — nothing to animate
-
-      // The real input is only made invisible via opacity — never
-      // visibility/display — so it's always still in place and
-      // interactive, even if cleanup somehow doesn't run.
-      const prevOpacity = fieldEl.style.opacity;
-      fieldEl.style.opacity = '0';
-
-      const animations = [];
-      Array.from(overlay.children).forEach((span) => {
-        if (!span.textContent.trim()) return;
-        const r = span.getBoundingClientRect();
-        animateSpanToward(span, r.left + r.width / 2, r.top + r.height / 2, targetX, targetY, animations);
-      });
-
-      function cleanup() {
-        overlay.remove();
-        fieldEl.style.opacity = prevOpacity;
-      }
-
-      return {
-        finished: Promise.all(animations.map((a) => a.finished.catch(() => {}))),
-        restore: cleanup,
-        reverseAndRestore() {
-          animations.forEach((a) => { try { a.reverse(); } catch (e) {} });
-          return Promise.all(animations.map((a) => a.finished.catch(() => {}))).then(cleanup);
-        }
-      };
-    } catch (err) {
-      // Anything unexpected → clean fallback rather than a broken state.
-      return runSimpleFieldFade(fieldEl);
-    }
-  }
-
-  if (submitBtn) {
-    submitBtn.addEventListener('click', async () => {
-      noteEl.textContent = '';
-      noteEl.className = 'ml-note';
-
-      const email = emailEl.value.trim();
-
-      // Nothing typed — nothing to animate, just surface the error directly.
-      if (!email) {
-        noteEl.textContent = 'Please enter your email address.';
-        noteEl.className = 'ml-note error';
-        emailEl.focus();
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending…';
-
-      // Absolute last-resort safety net — guarantees the button never
-      // stays stuck disabled no matter what unexpected path is hit.
-      let watchdogCleared = false;
-      const watchdog = setTimeout(() => {
-        if (watchdogCleared) return;
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Subscribe';
-      }, 15000);
-      const clearWatchdog = () => { watchdogCleared = true; clearTimeout(watchdog); };
-
-      // Starts immediately — right here, before the validation-format
-      // check or the network request — so there's no perceived delay.
-      const convergence = runFieldConvergence(emailEl, submitBtn);
-
-      async function failAndRestore(message) {
-        await convergence.reverseAndRestore();
-        clearWatchdog();
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Subscribe';
-        noteEl.textContent = message;
-        noteEl.className = 'ml-note error';
-      }
-
-      if (!emailEl.validity.valid) {
-        await failAndRestore('Please enter a valid email address.');
-        return;
-      }
-
-      try {
-        const fetchPromise = fetch(window.APP_CONFIG.googleScriptUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ email })
-        }).then((r) => r.text().then((t) => ({ ok: r.ok, text: t })));
-
-        // Same rule as the inquiry forms: only confirm success once BOTH
-        // the network response and the full animation have finished.
-        const combined = await Promise.all([fetchPromise, convergence.finished]);
-        const fetchResult = combined[0];
-        const result = String(fetchResult.text).trim();
-
-        // "Already registered" looks exactly like a new signup, so the form
-        // never reveals whether an address is on the mailing list.
-        if (fetchResult.ok && (result === "OK" || result === "DUPLICATE")) {
-          try { localStorage.setItem('la-ml-status', JSON.stringify({ status: 'subscribed', ts: Date.now() })); } catch {}
-          convergence.restore();
-          clearWatchdog();
-          emailEl.style.display = 'none';
-          submitBtn.style.display = 'none';
-          noteEl.textContent = "You're on the list. Check spam if needed.";
-          noteEl.className = 'ml-note success';
-          setTimeout(closePopup, 5000);
-          return;
-        }
-
-        if (result === "NO_EMAIL") {
-          await failAndRestore("Email missing.");
-        } else if (result === "SCHEMA_ERROR") {
-          await failAndRestore("Server configuration error.");
-        } else {
-          await failAndRestore("Unexpected server response.");
-        }
-
-      } catch (err) {
-        await failAndRestore("Network error.");
-      }
-    });
-
-    emailEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        submitBtn.click();
-      }
-    });
-  }
+  document.getElementById("mlClose").addEventListener("click", close);
+  popup.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
 })();
 </script>
