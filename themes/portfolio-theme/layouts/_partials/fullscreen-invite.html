@@ -18,7 +18,7 @@
     the visitor turns on themselves (F11) lasts. Louis chose the button anyway (council #13608, #13610).
   The door queues it (wall.html, fsInviteQueue); the logo door hands over to it (header.html, fsInviteDue/fsInviteStage).
 */ -}}
-{{- if site.Params.wall -}}
+{{- if and site.Params.wall site.Params.fullscreen_invite -}}
 <style>
   /* The black screen: the logo door's own colour, above everything, the message alone in its middle. */
   #fsInvite { position: fixed; inset: 0; z-index: 2147483000; background: #0c0c0c; display: flex; align-items: center; justify-content: center;

@@ -46,6 +46,9 @@ disableKinds = ["taxonomy", "term"]
   # it starts the timed doors (partials/visitor-door-state.html, the footer script in baseof.html). false: works show the
   # site's header and menu to everyone, and no door starts.
   visitor_door = false
+  # THE FULL SCREEN SCREEN (partials/fullscreen-invite.html): off (Louis, portfolio #17299: "lets remove the full screen door
+  # part. Lets just not show that to users then"). It only ever played after the door opened; true brings it back.
+  fullscreen_invite = false
   # Dark mode only (Oct 2026). false = always dark, no toggle button for visitors.
   # true brings back the light/dark toggle exactly as it was (the code is all kept).
   light_mode = false
@@ -103,6 +106,7 @@ disableKinds = ["taxonomy", "term"]
     nilo = "Nilo Andrada"   # no section yet (Louis, 2026-10-13: "surprises soon"); in About, the intro door, alternateName
     ja = "ᛃᚨ Andrada"
     andrada = "Andrada"
+    azrael = "Azrael"       # the Azrael page; no role and no description (Louis, portfolio #17293: "Azrael leave it blank")
 
   # Each name's description (meta description where a page has none of its own, WebSite JSON-LD). Plain: what is
   # there, never praise or a self-portrait (Louis, portfolio #8238: "help aid those who need. but no narcisism").
