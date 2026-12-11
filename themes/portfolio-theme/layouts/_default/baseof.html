@@ -131,6 +131,8 @@
   {{/* Name first, then the section: "Odi Andrada — Photography", "Han’drada — Oeuvre", "ᛃᚨ Andrada — About"
        (Louis, Oct 2026: every tab reads like the home page's). Single works keep the work first. */}}
   {{ $pageTitle := printf "%s — %s" $name .Title }}
+  {{- /* A page named like its owner (Azrael) is titled once: "Azrael", not "Azrael — Azrael". */}}
+  {{ if eq $name .Title }}{{ $pageTitle = $name }}{{ end }}
   {{ $desc := index site.Params.taglines $nameKey }}
   {{ $ogImage := site.Params.share_image | absURL }}
   {{ $ogType := "website" }}
