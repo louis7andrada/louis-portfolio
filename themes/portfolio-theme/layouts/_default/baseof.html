@@ -360,13 +360,17 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <!-- The footer contact form is available on every page. -->
+  <!-- reCAPTCHA v3: loaded up front only on the pages built around a form (inquiry,
+       unsubscribe). Every other page has only the footer's Get in touch form, which
+       loads it the first time it is opened (footer.html), so no page pays for Google's
+       script, or tells Google about the visit, before someone wants to write. -->
+  {{ if or (eq .Type "inquiry") (eq .Type "unsubscribe") }}
   <script defer src="https://www.google.com/recaptcha/api.js?render={{ .Site.Params.recaptcha_site_key }}"></script>
+  {{ end }}
   <script>
     const RECAPTCHA_SITE_KEY = "{{ .Site.Params.recaptcha_site_key }}";
     window.APP_CONFIG = { googleScriptUrl: "{{ .Site.Params.webhook_url }}" };
   </script>
-
 
 {{- /* Scatter grids keep their pictures hidden until layout() has placed them (main.css,
      .aw-ready); without JavaScript nothing places them, so show them as they are. */}}

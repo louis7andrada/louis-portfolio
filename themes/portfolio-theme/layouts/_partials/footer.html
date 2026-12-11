@@ -154,7 +154,16 @@
   }
   #mlPopup { max-height: 100dvh; overflow-y: auto; }
   #mlPopup .ml-input { font-size: 16px; }
-  #mlPopup textarea { resize: vertical; }
+  /* The contact form is four fields tall, so it covers the page's words where the one email
+     field never did: a denser fog keeps them from reading through the fields, the heading sits
+     on the fields' axis, and the textarea has no resize grip in the corner. */
+  #mlPopup textarea { resize: none; }
+  #mlPopup .ml-heading { text-align: center; }
+  #mlPopup.ml-popup { background: rgba(255,255,255,0.9); }
+  html.dark #mlPopup.ml-popup { background: rgba(10,10,10,0.9); }
+  /* Lite mode (main.css) drops every backdrop blur, but gives it back to popups that only paint while
+     open; this is one of them, so the page behind the form is fog, not legible words. */
+  html.fx-lite #mlPopup.open { -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; }
   #footerContactTitle:focus { outline: none; }
   html.dark #mlPopup button.ml-submit[type="submit"] { background: transparent !important; border: 0 !important; }
   .ml-popup.open {
@@ -246,6 +255,14 @@
   }
 
   trigger.addEventListener("click", () => {
+    // Google's check is fetched only now, the first time the form is wanted (baseof.html).
+    if (typeof grecaptcha === "undefined" && !document.getElementById("recaptchaScript")) {
+      const s = document.createElement("script");
+      s.id = "recaptchaScript";
+      s.async = true;
+      s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RECAPTCHA_SITE_KEY);
+      document.head.appendChild(s);
+    }
     popup.inert = false;
     popup.classList.add("open");
     trigger.setAttribute("aria-expanded", "true");
