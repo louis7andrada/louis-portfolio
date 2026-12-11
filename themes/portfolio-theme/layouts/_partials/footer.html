@@ -261,6 +261,7 @@
       s.id = "recaptchaScript";
       s.async = true;
       s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RECAPTCHA_SITE_KEY);
+      window.recaptchaLoad = new Promise((resolve) => { s.onload = resolve; s.onerror = resolve; });
       document.head.appendChild(s);
     }
     popup.inert = false;

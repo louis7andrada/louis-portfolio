@@ -341,6 +341,10 @@
     // ══════════════════════════════════════════════════════════════════════
     window.checkHuman = function () {
       var check = (async function () {
+        // The footer form fetches Google's script on first open (footer.html): a quick send waits for it, briefly.
+        if (typeof grecaptcha === "undefined" && window.recaptchaLoad) {
+          await Promise.race([window.recaptchaLoad, new Promise(function (r) { setTimeout(r, 4000); })]);
+        }
         if (typeof grecaptcha === "undefined" || typeof RECAPTCHA_SITE_KEY === "undefined") return { human: true, token: null };
         await new Promise(function (resolve) { grecaptcha.ready(resolve); });
         var token = await grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "submit" });
