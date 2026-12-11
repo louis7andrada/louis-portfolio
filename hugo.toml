@@ -38,8 +38,14 @@ disableKinds = ["taxonomy", "term"]
 [params]
   # THE WALL (Louis, council #6873-#6880, Nov 6 2026): a "404" door in front of every page (partials/wall.html),
   # and every page sends you to /404 (the redirect in baseof.html's head). Set both to false to call it back.
-  wall = true
-  wall_redirect = true
+  # OPEN (Louis, portfolio #17286, Dec 11 2026: "let us open the website ... But keep the door system existing and available
+  # in case i wish to lock doors again"): all three are false; set them back to true to lock the doors again.
+  wall = false
+  wall_redirect = false
+  # THE DOOR GAME (Louis, council #12449, #12473, #13068): someone arriving through a work sees only the work, and a link from
+  # it starts the timed doors (partials/visitor-door-state.html, the footer script in baseof.html). false: works show the
+  # site's header and menu to everyone, and no door starts.
+  visitor_door = false
   # Dark mode only (Oct 2026). false = always dark, no toggle button for visitors.
   # true brings back the light/dark toggle exactly as it was (the code is all kept).
   light_mode = false
