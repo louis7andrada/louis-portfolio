@@ -160,7 +160,7 @@
           <h2 class="inq-ptitle">Contact me</h2>
           <p class="inq-pdesc">For anything else: questions, press and interviews, or just to say hello.</p>
           <div class="inq-contact-wrap">
-  {{ partial "contact-form.html" . }}
+  {{ partial "contact-form.html" (dict "prefix" "contact") }}
 
   <button type="button"
           class="inq-mobile-submit"

@@ -1,22 +1,24 @@
 {{ define "main" }}
 <section class="azrael-light" aria-label="Azrael"></section>
 <style>
-  body:has(.azrael-light) { background: #080808; }
-  .azrael-light { position: relative; min-height: 75svh; }
+  html:has(body > main > .azrael-light) { overflow: hidden; }
+  body:has(> main > .azrael-light) { height: 100dvh; min-height: 0; overflow: hidden; background: #080808; }
+  body > main:has(> .azrael-light) { min-height: 0; }
+  .azrael-light { flex: 1; isolation: isolate; }
   .azrael-light::before {
     content: "";
-    position: absolute;
+    position: fixed; pointer-events: none;
     inset: 0;
   }
   /* Louis, council #16007, #16825, #16826: the light at the middle of the screen, its glow behind it and not inverted,
      not a perfect dot, and layers and layers of lit fog over the whole page. */
-  /* The section starts under the 64px header and is 75svh tall: its middle is 12.5svh - 64px above the screen's. */
-  .azrael-light { isolation: isolate; }
+
+
   /* The light: not a perfect dot, a few lights a hair apart, uneven, under a grain that fades out with it.
      Nothing moves: any motion here made the browser repaint the header glass over it every frame (Cairn, council #16835). */
   .azrael-light::before {
     z-index: 1;
-    transform: translateY(calc(12.5svh - 64px));
+
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cmask id='m'%3E%3Crect width='110' height='110' fill='url(%23g)'/%3E%3C/mask%3E%3Crect width='110' height='110' filter='url(%23n)' mask='url(%23m)'/%3E%3C/svg%3E") center / 110px 110px no-repeat,
       radial-gradient(ellipse 1.6px 1.2px at calc(50% - 0.6px) calc(50% + 0.4px), #fff 0 60%, transparent 100%),

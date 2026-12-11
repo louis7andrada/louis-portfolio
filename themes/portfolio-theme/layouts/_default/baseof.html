@@ -360,18 +360,13 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <!-- reCAPTCHA v3 — only pages with a form (or that otherwise call
-       grecaptcha.execute) actually need this: inquiry and
-       unsubscribe. Loading it site-wide was a render-blocking script
-       (no async/defer) on every other page for no functional reason;
-       `defer` here plus this gate removes it entirely from the rest. -->
-  {{ if or (eq .Type "inquiry") (eq .Type "unsubscribe") }}
+  <!-- The footer contact form is available on every page. -->
   <script defer src="https://www.google.com/recaptcha/api.js?render={{ .Site.Params.recaptcha_site_key }}"></script>
   <script>
     const RECAPTCHA_SITE_KEY = "{{ .Site.Params.recaptcha_site_key }}";
     window.APP_CONFIG = { googleScriptUrl: "{{ .Site.Params.webhook_url }}" };
   </script>
-  {{ end }}
+
 
 {{- /* Scatter grids keep their pictures hidden until layout() has placed them (main.css,
      .aw-ready); without JavaScript nothing places them, so show them as they are. */}}

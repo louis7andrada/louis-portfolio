@@ -23,6 +23,7 @@
   .names-home { position: relative; display: grid; place-items: center; min-height: 78vh; min-height: 78svh; padding: 22vh 1rem 0; padding-top: 22svh; }
   .names-home-eye { position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); height: auto; }
   .names-home .name-stack { position: relative; text-align: center; font-size: clamp(1rem, 3vw, 1.5rem); }
+  @media (max-width: 640px) { .names-home .name-stack { font-size: clamp(1.125rem, 5vw, 1.375rem); } }
   .names-home .ns-h1 { font: inherit; margin: 0; }
   .names-home .ns-surname, .names-home .ns { display: inline-block; text-decoration: none; }
   .names-home .ns-names { display: grid; justify-items: center; gap: .2rem; margin-top: .4rem; }
