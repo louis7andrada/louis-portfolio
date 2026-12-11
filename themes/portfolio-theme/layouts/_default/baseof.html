@@ -5,7 +5,7 @@
   <!-- The 404 door has nine hidden squares. Press all nine, in any order, to open it. -->
   {{- $individualWork := partial "is-individual-work.html" . -}}
   {{ partial "visitor-door-state.html" . }}
-  {{- if $individualWork }}
+  {{- if and $individualWork site.Params.visitor_door }}
   {{- /* A WORK SEEN FROM OUTSIDE (Louis, council #12449, #12473): someone who came in through a work, from a search or a link, sees
        only the work, its words and the footer: no header, no menu, no "Back to", no arrows to the next work, and a song shows only the side they came to (Louis #12498). Someone who opened the
        door this visit, or finished the game, browses works as before. Hidden by default, so a crawler or a page without scripts
@@ -436,6 +436,7 @@
     <div id="footerMirrorEcho" aria-hidden="true" inert></div>
     <div id="footerBleed" aria-hidden="true" inert><div class="edge-layer edge-far"></div><div class="edge-layer edge-mid"></div><div class="edge-layer edge-core"></div></div>
     {{ partial "footer.html" . }}
+{{- if site.Params.visitor_door }}{{/* the door game (hugo.toml visitor_door) */}}
     <script>(function(){var work={{ $individualWork }}; var api=window.visitorDoor;
       if(work) document.getElementById("footerWrap").addEventListener("click",function(e){var a=e.target.closest("a[href]");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(_){return}var h=u.hostname,d={{ site.Params.face_domain | default "" }};if(u.origin!==location.origin && !(d && (h===d || h.endsWith("."+d))))return;var s=api.update(api.read(),Date.now());if(!s && !api.openedNormally())api.begin(Date.now());},true);
       var finalLoading=false;
@@ -454,6 +455,7 @@
       function check(){var s=api.update(api.read(),Date.now());if(s && s.locked && location.pathname!=="/404" && location.pathname!=="/404/"){if(s.stage===3){finalDoor(s);return}try{sessionStorage.setItem("door-to",location.pathname+location.search+location.hash)}catch(e){} location.replace("/404");}}
       setInterval(check,1000);addEventListener("pageshow",check);document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});check();
     })();</script>
+    {{- end }}
   </div>
 
   <!-- ══════════════════════════════════════════════════════

@@ -60,11 +60,16 @@ try {
   process.exit(1);
 }
 
+// The doors (hugo.toml): the tests follow the switches, so the site passes locked or open (Louis, portfolio #17286).
+const siteParam = (name) => new RegExp(`^\\s*${name}\\s*=\\s*true`, "m").test(fs.readFileSync(path.join(ROOT, "hugo.toml"), "utf-8"));
+const WALL = siteParam("wall"), WALL_REDIRECT = siteParam("wall_redirect"), VISITOR_DOOR = siteParam("visitor_door");
+
 // ── 2. reCAPTCHA gating ──────────────────────────────────────────────
 // Only these page types call grecaptcha.execute(); the script should load
 // ONLY there, and nowhere else, and with `defer` so it never blocks parse.
 section("reCAPTCHA gating (should load only where actually used)");
-const RECAPTCHA_SRC = /recaptcha\/api\.js/;
+// A <script src> tag, not the address as text: the footer form loads the script on first open (footer.html).
+const RECAPTCHA_SRC = /<script[^>]+src="?https:\/\/www\.google\.com\/recaptcha\/api\.js/;
 const RECAPTCHA_DEFER = /<script defer src="https:\/\/www\.google\.com\/recaptcha\/api\.js/;
 
 const shouldHaveRecaptcha = {
@@ -401,7 +406,10 @@ section("Plain descriptions, no CV (Louis #7923, #8238)");
     if (html === null) { fail(`${rel} exists`); continue; }
     assert(!/<meta[^>]+name="?keywords"?/.test(html), `${rel}: no keywords meta`);
     const hasDesc = /<meta[^>]+name="?description"?/.test(html);
-    if (rel === "404.html") assert(!hasDesc, "the door (404) has no description");
+    if (rel === "404.html") {
+      if (WALL) assert(!hasDesc, "the door (404) has no description");
+      else assert(/name="?robots"? content="?noindex/.test(html), "404 (no door) is a plain not-found, noindex");
+    }
     else assert(hasDesc, `${rel} has a plain description`);
     if (rel === "career/index.html") continue; // the resume itself (its rows, LinkedIn) is the page Louis asked back
     assert(!/Brazilian|polymath|based in Toronto|existential|"jobTitle"|"knowsAbout"|disambiguatingDescription|imdb\.com|linkedin\.com/i.test(html), `${rel}: no self-description or profile`);
@@ -471,11 +479,17 @@ section("Public openings (each face's first work, outside the door)");
   assert(works.length > 5 && blocked.length === 0, "Every individual work is directly accessible", blocked.slice(0, 5).join(", "));
   // From outside, a work shows only itself and the footer; the header and arrows return for a visitor who knows the door
   // (Louis, council #12473). Hidden unless the page marks the visitor as known.
+  if (VISITOR_DOOR) {
   const bare = works.filter((rel) => !/html:not\(\.door-known\)[^{]*#siteHeader[^{]*#prevBtnDesktop/.test(readHtml(rel)));
   assert(bare.length === 0, "Individual works hide header and arrows from outside visitors", bare.slice(0, 5).join(", "));
+  } else {
+    const hidden = works.filter((rel) => /door-known/.test(readHtml(rel)));
+    assert(hidden.length === 0, "Door game off: works show the header to everyone", hidden.slice(0, 5).join(", "));
+  }
   for (const rel of ["artworks/collection-sins/index.html", "artworks/collection-the_tree_the_snake_the_fruit/index.html"]) {
     const page = readHtml(rel);
-    assert(page && lockOn(page) && wallOn(page), `Collection landing remains gated: ${rel}`);
+    if (WALL && WALL_REDIRECT) assert(page && lockOn(page) && wallOn(page), `Collection landing remains gated: ${rel}`);
+    else assert(page && !lockOn(page) && !wallOn(page), `Doors open: collection landing is open: ${rel}`);
   }
 }
 
