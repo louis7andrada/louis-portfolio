@@ -35,6 +35,8 @@
     required
   />
   {{ if $fog }}</div>{{ end }}
+  {{- /* Louis, council #17262: the footer form asks only name, email and message. */}}
+  {{ if not $fog }}
   {{ if $fog }}<div class="ml-cloud">{{ end }}
   <input 
     type="tel" 
@@ -44,6 +46,7 @@
     required
   />
   {{ if $fog }}</div>{{ end }}
+  {{ end }}
   {{ if $fog }}<div class="ml-cloud">{{ end }}
   <textarea 
     name="message" 
@@ -134,7 +137,8 @@ form.addEventListener("submit", async function(event) {
       action: "contact",
       email: form.querySelector('[name="email"]').value.trim(),
       fullName: form.querySelector('[name="name"]').value.trim(),
-      phone: form.querySelector('[name="phone"]').value.trim(),
+      // The footer form has no phone field (#17262); the sheet still gets a value in that column.
+      phone: form.querySelector('[name="phone"]') ? form.querySelector('[name="phone"]').value.trim() : "not given",
       message: form.querySelector('[name="message"]').value.trim()
     };
 
