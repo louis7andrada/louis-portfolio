@@ -24,6 +24,8 @@
       <img src="/logo-sm/llogo.png" alt="L' Logo" id="logoL" class="logo-img logo-l" data-logo="l">
       <img src="/logo-sm/nylogo.png" alt="Ny Logo" id="logoNy" class="logo-img logo-ny" data-logo="ny">
       <img src="/logo-sm/nilologo.png" alt="Nilo Logo" id="logoNilo" class="logo-img logo-nilo" data-logo="nilo">
+      <img src="/logo-sm/luislogo.png" alt="Luis Logo" id="logoLuis" class="logo-img logo-luis" data-logo="luis">
+      <img src="/logo-sm/azraellogo.png" alt="Azrael Logo" id="logoAzrael" class="logo-img logo-azrael" data-logo="azrael">
       <img src="/logo-sm/andradalogo.png" alt="Andrada Logo" id="logoAndrada" class="logo-img logo-andrada" data-logo="andrada">
     </div>
   </a>
@@ -57,7 +59,7 @@
 
       // The page's own logo: the face subdomain, else the page's owner as rendered, else the name the
       // visitor came in with (?name=, baseof.html), else the hub's Andrada.
-      var LOGOS = { louis: "old", han: "ha", odi: "odi", l: "l", ny: "ny", nilo: "nilo", luis: "new", ja: "andrada", hub: "andrada" }; // luis: no logo yet
+      var LOGOS = { louis: "old", han: "ha", odi: "odi", l: "l", ny: "ny", nilo: "nilo", luis: "luis", azrael: "azrael", ja: "andrada", hub: "andrada" }; // Luis and Azrael: Louis, portfolio #17306
       var who = window.__face || {{ $logoOwner }} || window.__nameKey || "hub";
       var pageLogo = LOGOS[who] || "andrada";
       wrap.setAttribute("data-page-logo", pageLogo);
@@ -160,6 +162,8 @@
     <img src="/logo-sm/llogo.png" id="introLogoL" class="intro-logo-img intro-logo-l" data-logo="l" alt="L'" />
     <img src="/logo-sm/nylogo.png" id="introLogoNy" class="intro-logo-img intro-logo-ny" data-logo="ny" alt="Ny" />
     <img src="/logo-sm/nilologo.png" id="introLogoNilo" class="intro-logo-img intro-logo-nilo" data-logo="nilo" alt="Nilo" />
+    <img src="/logo-sm/luislogo.png" id="introLogoLuis" class="intro-logo-img intro-logo-luis" data-logo="luis" alt="Luis" />
+    <img src="/logo-sm/azraellogo.png" id="introLogoAzrael" class="intro-logo-img intro-logo-azrael" data-logo="azrael" alt="Azrael" />
     <span id="introLogoFallback" class="intro-logo-fallback">Louis Andrada</span>
   </div>
 </div>
@@ -265,6 +269,10 @@
   .logo-ny      { height: calc(2.5rem * 0.574); width: calc(7rem * 0.4296 * 0.574); }
   /* Nilo (ink 87% of the height, 1397 px wide): the same ink height as L' and Ny (0.838 x 0.62 / 0.867 = 0.60) */
   .logo-nilo    { height: calc(2.5rem * 0.60); width: calc(7rem * 0.4312 * 0.60); }
+  /* Luis and Azrael (Louis, portfolio #17306; scripts/make-logo.py from his drawings on the same 3240x1440 canvas; ink 65% and
+     80% of the height, 1528 and 1590 px wide): the same ink height as L', Ny and Nilo (0.838 x 0.62 / 0.649 = 0.80, / 0.804 = 0.646). */
+  .logo-luis    { height: calc(2.5rem * 0.80); width: calc(7rem * 0.4716 * 0.80); }
+  .logo-azrael  { height: calc(2.5rem * 0.646); width: calc(7rem * 0.4907 * 0.646); }
 
   @media (max-width: 767px) {
     .logo-old, .logo-ha { height: 2rem; width: 5.5rem; }
@@ -274,6 +282,8 @@
     .logo-l       { height: calc(2rem * 0.62); width: calc(5.5rem * 0.3136 * 0.62); }
     .logo-ny      { height: calc(2rem * 0.574); width: calc(5.5rem * 0.4296 * 0.574); }
     .logo-nilo    { height: calc(2rem * 0.60); width: calc(5.5rem * 0.4312 * 0.60); }
+    .logo-luis    { height: calc(2rem * 0.80); width: calc(5.5rem * 0.4716 * 0.80); }
+    .logo-azrael  { height: calc(2rem * 0.646); width: calc(5.5rem * 0.4907 * 0.646); }
   }
 
   /* ── DARK MODE (header logo) ── */
@@ -338,6 +348,8 @@
   .intro-logo-l { height: 62%; } /* same signature canvas, but L' fills more of it (see .logo-l) */
   .intro-logo-ny { height: 57.4%; } /* and Ny more still (see .logo-ny) */
   .intro-logo-nilo { height: 60%; } /* and Nilo (see .logo-nilo) */
+  .intro-logo-luis { height: 80%; } /* Luis and Azrael at the same ink height (see .logo-luis) */
+  .intro-logo-azrael { height: 64.6%; }
 
   /* Final stage: whichever logo is active morphs away (bigger blur/scale,
      slower) as the door dissolves underneath it, instead of a flat fade */
@@ -677,7 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // dissolve), so each new logo makes every step a little quicker instead
       // of making the door longer. To add a logo: add its <img> above and its
       // name to INTRO_STEPS; the timings below rescale themselves.
-      const ALL_STEPS           = ["new", "andrada", "old", "ha", "odi", "l", "ny", "nilo"];
+      const ALL_STEPS           = ["new", "andrada", "old", "ha", "odi", "l", "ny", "nilo", "luis", "azrael"]; // Luis after Nilo, Azrael last (Louis, portfolio #17306)
       // The 3-logo door's timings (1100 first hold, 900 morphs, 350 between,
       // 700 final hold = 3950ms) set the proportions; the budget is a little
       // shorter since Nov 3 2026 (Louis, council #6296: "a tiny bit faster").
