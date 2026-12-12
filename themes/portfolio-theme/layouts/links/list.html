@@ -77,7 +77,7 @@
       var nameLeft = a.left + padL, nameW = a.width - padL - padR;
       var shown = link.querySelector('.face-name'); // its hidden discipline word makes the link wider than the name
       if (shown) { var r = shown.getBoundingClientRect(); nameLeft = r.left; nameW = r.width; }
-      var gap = 18 + padR;
+      var gap = 0.6 * parseFloat(cs.fontSize); // one letter's width of the monospace face (Louis #17364: the first gap was too long)
       var left = box.left + box.width / 2 - (nameW + gap + s.width) / 2;
       var nx = left - nameLeft;
       var dx = left + nameW + gap - s.left;
