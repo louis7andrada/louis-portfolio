@@ -151,5 +151,5 @@ disableKinds = ["taxonomy", "term"]
   [params.faces.azrael]
     page = "/azrael/"
     section = "azrael"
-    local_only = true # Until the Azrael hostname is configured.
+    # azrael.andrada.one (Louis, portfolio #17307, #17309; static/_redirects serves it).
     plain = true
