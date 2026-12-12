@@ -34,7 +34,7 @@
 </style>
 <script>
 (function () {
-  // Move Andrada beside the activated name before following its link.
+  // Move the activated name and Andrada together, centred side by side, before following its link.
   var stack = document.querySelector('body > main .name-stack');
   var surname = stack && stack.querySelector('.ns-surname');
   if (!surname || !surname.animate) return;
@@ -43,6 +43,8 @@
   function reset() {
     busy = false;
     surname.style.transform = '';
+    stack.querySelectorAll('a.ns').forEach(function (el) { el.style.transform = ''; });
+    document.querySelectorAll('[id^="siteMirrorBleed"] .name-stack :is(a.ns, .ns-surname)').forEach(function (el) { el.getAnimations().forEach(function (an) { an.cancel(); }); });
     stack.querySelectorAll('.ns-shine').forEach(function (el) { el.classList.remove('ns-shine'); });
   }
   // Back button: the browser may restore this page exactly as it was left (Andrada moved, shining).
@@ -68,12 +70,41 @@
       busy = true;
       var href = link.href;
       setTimeout(function () { location.href = href; }, 1200); // the click always gets there, whatever the animation does
-      // Align beside the selected name.
-      var a = link.getBoundingClientRect(), s = surname.getBoundingClientRect();
-      var dx = a.right + 18 - s.left;
+      // Louis #17355: the name and Andrada both move, so the pair "Name Andrada" sits centred together.
+      // Measured on the text itself (the link's padding left out), centred on the stack's middle.
+      var a = link.getBoundingClientRect(), s = surname.getBoundingClientRect(), box = stack.getBoundingClientRect();
+      var cs = getComputedStyle(link), padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+      var nameLeft = a.left + padL, nameW = a.width - padL - padR;
+      var shown = link.querySelector('.face-name'); // its hidden discipline word makes the link wider than the name
+      if (shown) { var r = shown.getBoundingClientRect(); nameLeft = r.left; nameW = r.width; }
+      var gap = 18 + padR;
+      var left = box.left + box.width / 2 - (nameW + gap + s.width) / 2;
+      var nx = left - nameLeft;
+      var dx = left + nameW + gap - s.left;
       var dy = a.top + (a.height - s.height) / 2 - s.top;
-      var to = 'translate(' + dx + 'px, ' + dy + 'px)';
+      var to = 'translate(' + dx + 'px, ' + dy + 'px)', nameTo = 'translate(' + nx + 'px, 0)';
+      // The fog's ink-bleed layers (baseof.html) are still copies of the page: move the same two
+      // elements in each, or a blurred ghost stays where they were (Louis's picture #327).
+      var idx = [].indexOf.call(stack.querySelectorAll('a.ns'), link);
+      var ghosts = [];
+      ['siteMirrorBleed', 'siteMirrorBleedCore', 'siteMirrorBleedDark'].forEach(function (id) {
+        var layer = document.getElementById(id);
+        if (!layer) return;
+        var n = layer.querySelectorAll('.name-stack a.ns')[idx], sn = layer.querySelector('.name-stack .ns-surname');
+        if (n) ghosts.push([n, nameTo]);
+        if (sn) ghosts.push([sn, to]);
+      });
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = reduce ? 'ease' : 'cubic-bezier(.3, 0, .2, 1)';
+      var slide = link.animate(reduce ? [
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: 'translate(0, 0)', opacity: 0, offset: 0.5 },
+        { transform: nameTo, opacity: 0, offset: 0.5 },
+        { transform: nameTo, opacity: 1 }
+      ] : [
+        { transform: 'translate(0, 0)' },
+        { transform: nameTo }
+      ], { duration: 440, easing: ease, fill: 'forwards' });
       var drift = surname.animate(reduce ? [
         { transform: 'translate(0, 0)', opacity: 1 },
         { transform: 'translate(0, 0)', opacity: 0, offset: 0.5 },
@@ -83,10 +114,15 @@
         { transform: 'translate(0, 0)', filter: 'blur(0)', opacity: 1 },
         { transform: 'translate(' + dx / 2 + 'px, ' + dy / 2 + 'px)', filter: 'blur(2.5px)', opacity: 0.45, offset: 0.5 },
         { transform: to, filter: 'blur(0)', opacity: 1 }
-      ], { duration: 440, easing: reduce ? 'ease' : 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+      ], { duration: 440, easing: ease, fill: 'forwards' });
+      ghosts.forEach(function (g) {
+        g[0].animate([{ transform: 'translate(0, 0)' }, { transform: g[1] }], { duration: 440, easing: ease, fill: 'forwards' });
+      });
       drift.onfinish = function () {
         // Keep the place, drop the animation (its end filter/opacity would hide the shine), same frame.
         surname.style.transform = to;
+        link.style.transform = nameTo;
+        slide.cancel();
         link.classList.add('ns-shine');
         surname.classList.add('ns-shine');
         drift.cancel();
