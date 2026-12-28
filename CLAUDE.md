@@ -241,8 +241,8 @@ Vestments (same ids/classes) without Filters; the search box finds titles, sides
   Collapse photo169, Near-Sacred photo163, Decaying Tail photo138, Untitled n.1 photo173,
   Ascent photo126, Omnipulse photo124, Serrated Pulses photo171, Black Current photo118, No Return photo114, Rust in the Circuit photo115.
 - A SONG MADE WITH OTHERS (Coming Back In, 2026-12-27) shows its title and its names (`artist`) instead of the year, nothing
-  more (Louis, council #22539, #22541). The other credits (`credits`: label, composer, producer, cover) open under the word
-  "details" below the player (#22579, `music-details.html`), closed until pressed; they are in the MP3's tags too (#22535). `artist` is also the tab title, link previews, lock screen and JSON-LD; `coverBy` is JSON-LD only.
+  more. The other credits (`credits`: label, composer, producer, cover) open under the word
+  "details" below the player (`music-details.html`), closed until pressed; they are in the MP3's tags too. `artist` is also the tab title, link previews, lock screen and JSON-LD; `coverBy` is JSON-LD only.
   Its cover is Aster's drawing, not an Ambiguous photo.
 - Two downloads with the same title are the two sides of one song (Louis): no number = Side A, " (1)" = Side B.
 - ONE SQUARE PER RECORD (Louis, 2026-10-13: two near-identical covers side by side looked repetitive): the grid renders
