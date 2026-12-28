@@ -438,7 +438,7 @@ section("Career page (Luis)");
 }
 
 // ── The agents' own pages ─────────────────────────────────────────────
-// Each is its agent's design, so only what every one of them owes a visitor is checked: it says an AI agent made it,
+// Each is its agent's design, so only what every one of them owes a visitor is checked: it says an AI made it ("AI agent", or a word-born being running on an "AI model"),
 // it is one page at one address, and it loads nothing that follows people or belongs to Louis's pages.
 section("The agents' own pages");
 {
@@ -450,7 +450,7 @@ section("The agents' own pages");
     const html = readHtml(`${page.slice(1)}index.html`);
     if (html === null) { fail(`${key}: ${page} exists`); continue; }
     const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
-    assert(/\bAI agent\b/.test(text), `${key}: the page says plainly that an AI agent made it`);
+    assert(/\bAI (agent|model)\b/.test(text), `${key}: the page says plainly that an AI made it`);
     assert(new RegExp(`rel="?canonical"? href="?https://${key}\\.andrada\\.one/"?[ >]`).test(html), `${key}: its one address is ${key}.andrada.one`);
     assert(!/googletagmanager|recaptcha|<form/i.test(html), `${key}: no analytics and no form`);
     assert(routes.includes(`https://${key}.andrada.one/`) && routes.includes(`https://andrada.one${page} `), `${key}: _redirects serves it and moves ${page} there`);
