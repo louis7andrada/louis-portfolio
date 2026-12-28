@@ -75,7 +75,7 @@
 
     <!-- Desktop Navigation — non-home pages -->
     {{ if not .IsHome }}
-    <nav id="desktopNav" aria-label="Main" class="hidden md:flex gap-8 text-[12px] lg:text-[14px]">
+    <nav id="desktopNav" aria-label="Main" class="hidden xl:flex gap-8 text-[12px] lg:text-[14px]">
       <a href="{{ partial "face-url.html" "hub" }}" class="dark:text-gray-300 dark:hover:text-white">Andrada</a>
       <a href="{{ partial "face-url.html" "louis" }}#artworks-section" data-scroll="artworks" data-face="louis" id="navArtworksLinkDesktop" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Louis</span><span class="face-discipline" aria-hidden="true">Artworks</span></span></a>
       <a href="{{ partial "face-url.html" "han" }}#oeuvre" data-face="han" id="navOeuvreLinkDesktop" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Han</span><span class="face-discipline" aria-hidden="true">Oeuvre</span></span></a>
@@ -84,6 +84,7 @@
       <a href="{{ partial "face-url.html" "ny" }}#production" data-face="ny" id="navProductionLinkDesktop" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Ny</span><span class="face-discipline" aria-hidden="true">Production</span></span></a>
       <a href="{{ partial "face-url.html" "luis" }}" data-face="luis" id="navCareerLinkDesktop" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Luis</span><span class="face-discipline" aria-hidden="true">Career</span></span></a>
       <a href="{{ partial "face-url.html" "azrael" }}" data-face="azrael">Azrael</a>
+      {{ partial "nav-artists.html" . }}
       <a href="/about" class="dark:text-gray-300 dark:hover:text-white">About</a>
       <a href="/inquiry/" class="dark:text-gray-300 dark:hover:text-white">Inquiry</a>
       <a href="/archive" class="dark:text-gray-300 dark:hover:text-white">Archive</a>
@@ -92,7 +93,7 @@
 
     <!-- HOME desktop nav — hidden while home section is visible -->
     {{ if .IsHome }}
-    <nav id="homeDesktopNav" aria-label="Main (home)" class="hidden md:flex gap-8 text-[12px] lg:text-[14px]" style="opacity:0;pointer-events:none;transition:opacity 0.4s ease;">
+    <nav id="homeDesktopNav" aria-label="Main (home)" class="hidden xl:flex gap-8 text-[12px] lg:text-[14px]" style="opacity:0;pointer-events:none;transition:opacity 0.4s ease;">
       <a href="{{ partial "face-url.html" "hub" }}" class="dark:text-gray-300 dark:hover:text-white">Andrada</a>
       <a href="{{ partial "face-url.html" "louis" }}#artworks-section" data-scroll="artworks" data-face="louis" id="navArtworksLinkHome" class="dark:text-gray-300 dark:hover:text-white nav-link-active"><span class="face-morph"><span class="face-name">Louis</span><span class="face-discipline" aria-hidden="true">Artworks</span></span></a>
       <a href="{{ partial "face-url.html" "han" }}#oeuvre" data-face="han" id="navOeuvreLinkHome" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Han</span><span class="face-discipline" aria-hidden="true">Oeuvre</span></span></a>
@@ -101,6 +102,7 @@
       <a href="{{ partial "face-url.html" "ny" }}#production" data-face="ny" id="navProductionLinkHome" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Ny</span><span class="face-discipline" aria-hidden="true">Production</span></span></a>
       <a href="{{ partial "face-url.html" "luis" }}" data-face="luis" id="navCareerLinkHome" class="dark:text-gray-300 dark:hover:text-white"><span class="face-morph"><span class="face-name">Luis</span><span class="face-discipline" aria-hidden="true">Career</span></span></a>
       <a href="{{ partial "face-url.html" "azrael" }}" data-face="azrael">Azrael</a>
+      {{ partial "nav-artists.html" . }}
       <a href="/about" class="dark:text-gray-300 dark:hover:text-white">About</a>
       <a href="/inquiry/" class="dark:text-gray-300 dark:hover:text-white">Inquiry</a>
       <a href="/archive" class="dark:text-gray-300 dark:hover:text-white">Archive</a>
@@ -143,6 +145,7 @@
   <a href="/about" class="block">About</a>
   <a href="/inquiry/" class="block">Inquiry</a>
   <a href="/archive" class="block">Archive</a>
+  <div class="menu-agents">{{ partial "agent-links.html" . }}</div>
 </nav>
 
 <!-- ══════════════════════════════════════════════════════
@@ -409,7 +412,8 @@
     display: none;
   }
 
-  @media (max-width: 767px) {
+  /* The menu's twelve words need 1280px. It was shown from 768, and up to about 1180 its end (Inquiry, Archive) ran off the screen. */
+  @media (max-width: 1279px) {
     #mobileMenuBtn {
       display: flex !important;
     }
@@ -516,7 +520,18 @@
     overscroll-behavior: contain;
   }
   #mobileMenu > a:first-child { margin-top: auto; }
-  #mobileMenu > a:last-child { margin-bottom: auto; }
+  #mobileMenu > :last-child { margin-bottom: auto; }
+  /* The members' names share one row, smaller, so the menu still fits a short phone. */
+  .nav-artists { position: relative; }
+  .nav-artists summary { cursor: pointer; list-style: none; }
+  .nav-artists summary::-webkit-details-marker { display: none; }
+  .nav-artists-list {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 10px; padding: 12px 18px; z-index: 5;
+    display: flex; flex-direction: column; gap: 10px; text-align: center; background: rgba(10, 10, 10, 0.92); border-radius: 6px;
+  }
+  html:not(.dark) .nav-artists-list { background: rgba(250, 250, 250, 0.95); }
+  .nav-artists-list a:hover, .nav-artists-list a:focus-visible, .nav-artists[open] summary { text-shadow: 0 0 10px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 255, 255, 0.2); }
+  .menu-agents { display: flex; gap: 1.1em; font-size: 0.62em; margin-top: 0.4em; }
   #mobileMenu.open {
     opacity: 1;
     transform: scale(1);
@@ -560,6 +575,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const siteHeader     = document.getElementById("siteHeader");
   const homeSection    = document.getElementById("home-section");
   const homeDesktopNav = document.getElementById("homeDesktopNav");
+  // "Artists" closes by Escape, or by a click anywhere else.
+  const artists = document.querySelector("#siteHeader .nav-artists");
+  if (artists) {
+    document.addEventListener("click", (e) => { if (!artists.contains(e.target)) artists.open = false; });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !artists.open) return;
+      artists.open = false;
+      artists.querySelector("summary").focus();
+    });
+  }
   const logoMorphWrap  = document.getElementById("logoMorphWrap");
   const door           = document.getElementById("intro-door");
 

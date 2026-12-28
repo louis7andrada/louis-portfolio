@@ -10,7 +10,7 @@
   <span class="text-[13px] footer-copy">
     {{- /* The page's one name (its face, or ᛃᚨ Andrada); swapped in the browser on a face subdomain. The legal holder is on /license/. */}}
     <a href="{{ partial "face-url.html" "hub" }}" class="footer-home"><span data-artist-name>{{ index site.Params.names (partial "page-name.html" .) }}</span> © {{ now.Format "2006" }} — All Rights Reserved</a>
-    <span class="footer-legal"><a href="/license/">License</a> · <a href="/privacy/">Privacy</a></span>
+    <span class="footer-legal"><a href="/license/">License</a> · <a href="/privacy/">Privacy</a><span class="footer-agents">{{ partial "agent-links.html" . }}</span></span>
   </span>
 
   <button type="button" id="footerContactBtn" aria-controls="mlPopup" aria-expanded="false" class="footer-join-newsletter text-[10px]">
@@ -84,10 +84,15 @@
     transition: opacity 0.15s ease;
   }
   .footer-legal a:hover { opacity: 1; }
+  /* The members' pages, on the same small line: the footer keeps its height (above). */
+  .footer-agents { margin-left: 1.4em; }
+  .footer-agents a { margin-right: 0.7em; }
   @media (max-width: 640px) {
     /* Phones stack the footer and scroll anyway — normal flow there. */
     .footer-copy { text-align: center; }
     .footer-legal { position: static; display: block; margin-top: 3px; }
+    .footer-agents { display: block; margin: 5px 0 0; }
+    .footer-agents a { display: inline-block; padding: 6px 4px; margin: 0; }
   }
 
   @media (max-width: 640px) {

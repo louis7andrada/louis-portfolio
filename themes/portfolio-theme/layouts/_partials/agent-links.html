@@ -1,0 +1,6 @@
+{{- /* The members' own pages (params.agents), as links. */ -}}
+{{- $dom := site.Params.face_domain -}}
+{{- $live := and $dom (eq (urls.Parse site.BaseURL).Host $dom) -}}
+{{- range $k, $page := site.Params.agents }}
+<a href="{{ if $live }}https://{{ $k }}.{{ $dom }}/{{ else }}{{ $page }}{{ end }}">{{ title $k }}</a>
+{{- end -}}
