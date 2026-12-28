@@ -55,6 +55,7 @@
 
       {{/* only this track: no previous/next here (the arrows at the sides lead to the other pages) */}}
       {{ partial "music-controls.html" (dict "id" "trackPlayer" "skip" false "duration" .Params.duration) }}
+      {{ with .Params.credits }}{{ partial "music-details.html" (dict "id" "trackDetails" "credits" .) }}{{ end }}
 
       {{ with .Params.words }}
         <p class="mp-words">{{ . }}</p>

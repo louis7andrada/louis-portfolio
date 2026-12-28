@@ -85,7 +85,7 @@
       {{ with .Params.words }}{{ $words = $words | append . }}{{ end }}
       {{ $data = $data | append (dict "id" .Params.id "title" .Title "side" (.Params.side | default "") "year" .Params.year
           "style" (.Params.style | default "") "elements" (.Params.elements | default slice) "voice" (.Params.voice | default "")
-          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "words" (.Params.words | default "")
+          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "credits" (strings.TrimSpace (.Params.credits | default "")) "words" (.Params.words | default "")
           "audio" (partial "audio-url.html" .Params.audio) "href" .RelPermalink
           "src" (partial "img-url.html" (dict "src" .Params.image "width" 1600 "keep" true))
           "grid" (partial "img-url.html" (dict "src" .Params.image "width" 1200 "quality" 90))) }}
@@ -139,6 +139,7 @@
           <p id="photoModalYear"></p>
         </div>
         {{ partial "music-controls.html" (dict "id" "photoModalPlayer" "skip" true) }}
+        {{ partial "music-details.html" (dict "id" "photoModalDetails" "credits" "") }}
         <div class="mp-words" id="photoModalWords"></div>
       </div>
 
@@ -589,6 +590,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // "Hard Techno · Trance breaks": the style, then what else is in it
     words.textContent = t.words || "";
     words.scrollTop = 0;
+    // "details": who made it, closed again for every track (Louis, council #22579)
+    const details = document.getElementById("photoModalDetails");
+    document.getElementById("photoModalDetailsText").textContent = t.credits || "";
+    details.hidden = !t.credits;
+    window.mpDetails(details, false);
     const q = shownIds(), i = q.indexOf(id);
     prevBtn.style.display = i > 0 ? "flex" : "none";
     nextBtn.style.display = i >= 0 && i < q.length - 1 ? "flex" : "none";

@@ -1,0 +1,22 @@
+{{- /* The word "details" under a song's player (Louis, council #22579: "it doesn't have to have a border or anything", "we
+       have to keep it classy"): pressed, it shows who made it (front matter `credits`); pressed again, it hides them. Hidden for
+       songs without credits. The popup fills it per track (production/list.html, showTrack); a track's own page once.
+       The listener is on the document, because the popup is one element for every track.
+       Usage: partial "music-details.html" (dict "id" "photoModalDetails" "credits" "") */ -}}
+{{- $credits := strings.TrimSpace (.credits | default "") -}}
+<div class="mp-details" id="{{ .id }}"{{ if not $credits }} hidden{{ end }}>
+  <button type="button" class="mp-details-btn" aria-expanded="false" aria-controls="{{ .id }}Text">details</button>
+  <p class="mp-details-text" id="{{ .id }}Text" hidden>{{ $credits }}</p>
+</div>
+<script>
+  if (!window.mpDetails) {
+    window.mpDetails = function (box, open) {
+      box.querySelector(".mp-details-btn").setAttribute("aria-expanded", String(open));
+      box.querySelector(".mp-details-text").hidden = !open;
+    };
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".mp-details-btn");
+      if (b) window.mpDetails(b.parentElement, b.getAttribute("aria-expanded") !== "true");
+    });
+  }
+</script>
