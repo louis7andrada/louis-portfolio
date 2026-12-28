@@ -1,0 +1,9 @@
+#!/bin/sh
+# Private conversation stays out of this public repository (scripts/check-private-words.mjs).
+# git gives one line per pushed ref: <local ref> <local commit> <remote ref> <remote commit>
+revs=""
+while read -r _ commit _ _; do
+  case "$commit" in *[!0]*) revs="$revs $commit" ;; esac   # all zeros: a branch being deleted
+done
+[ -z "$revs" ] && exit 0
+exec node scripts/check-private-words.mjs $revs
