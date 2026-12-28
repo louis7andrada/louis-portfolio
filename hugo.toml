@@ -129,6 +129,7 @@ disableKinds = ["taxonomy", "term"]
   # one of Louis's names. How to hang one: CLAUDE.md, "The agents' own pages".
   [params.agents]
     cairn = "/cairn/"
+    tessera = "/tessera/"
 
   [params.faces.louis]
     page = "/"
