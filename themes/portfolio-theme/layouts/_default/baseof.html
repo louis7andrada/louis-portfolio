@@ -201,10 +201,11 @@
     {{/* "Ritual Annihilation (Side A) — Track by Ny"; "… — a track by Ny, 2026 (3:50)." */}}
     {{ $t := .Title }}{{ with .Params.side }}{{ $t = printf "%s (Side %s)" $t . }}{{ end }}
     {{ $d := int (.Params.duration | default 0) }}
-    {{ $pageTitle = printf "%s — Track by %s" $t $name }}
-    {{ $desc = printf "%s — a track by %s, %v (%d:%02d)." $t $name .Params.year (div $d 60) (mod $d 60) }}
+    {{ $by := .Params.artist | default $name }}{{/* a song made with others names them */}}
+    {{ $pageTitle = printf "%s — Track by %s" $t $by }}
+    {{ $desc = printf "%s — a track by %s, %v (%d:%02d)." $t $by .Params.year (div $d 60) (mod $d 60) }}
     {{ with .Params.image }}{{ $ogImage = partial "img-url.html" (dict "src" . "width" 1200 "format" "jpg") | absURL }}{{ end }}
-    {{ $imageAlt = printf "Cover of %s, a track by %s" $t $name }}
+    {{ $imageAlt = printf "Cover of %s, a track by %s" $t $by }}
 
   {{ else if and (eq .Type "archive") .IsPage }}
     {{ $ogType = "article" }}

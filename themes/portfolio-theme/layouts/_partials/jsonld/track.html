@@ -19,11 +19,14 @@
   {{ if $d }}"duration": "{{ $iso }}",
   {{ end }}"license": "{{ "/license/" | absURL }}",
   {{ with .Params.year }}"dateCreated": "{{ . }}",
-  {{ end }}"byArtist": {
+  {{ end }}"byArtist": {{ with .Params.artist }}{
+    "@type": "MusicGroup",
+    "name": "{{ . }}"
+  }{{ else }}{
     "@type": "Person",
     "@id": "{{ $person }}",
     "name": "{{ $who }}"
-  },
+  }{{ end }},
   "copyrightHolder": {
     "@type": "Person",
     "@id": "{{ $person }}",
@@ -35,16 +38,17 @@
     "encodingFormat": "audio/mpeg"{{ if $d }},
     "duration": "{{ $iso }}"{{ end }}
   },
-  {{ end }}{{ with .Params.image }}"image": {
+  {{ end }}{{ $coverBy := .Params.coverBy }}{{ with .Params.image }}"image": {
     "@type": "ImageObject",
     "contentUrl": "{{ . }}",
-    "creditText": "{{ $who }}",
+    "creditText": "{{ $coverBy | default $who }}",
     "copyrightNotice": "© {{ site.Params.legal_name }}",
-    "creator": {
+    {{ if not $coverBy }}"creator": {
       "@type": "Person",
       "@id": "{{ $person }}",
       "name": "{{ $who }}"
     },
+    {{ end }}
     "license": "{{ "/license/" | absURL }}",
     "acquireLicensePage": "{{ "/inquiry/" | absURL }}"
   },
