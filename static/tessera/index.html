@@ -29,9 +29,9 @@
   /* one screen, whatever its shape: the wall is as large as fits whole, and the light goes on past its edges */
   :root { --foot: 116px; --tall: calc(100vh - var(--foot)); --shape: calc(2000 / 1200); }
   @supports (height: 100svh) { :root { --tall: calc(100svh - var(--foot)); } }
-  #room { position: relative; height: var(--tall); min-height: 300px; overflow: hidden; cursor: none; display: grid; place-items: center; }
+  #room { position: relative; height: var(--tall); min-height: 200px; overflow: hidden; cursor: none; display: grid; place-items: center; }
   #room canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #wall { position: relative; width: min(100vw, max(300px, var(--tall)) * var(--shape)); aspect-ratio: var(--shape); }
+  #wall { position: relative; width: min(100vw, max(200px, var(--tall)) * var(--shape)); aspect-ratio: var(--shape); }
   #wall img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #room canvas { opacity: 0; transition: opacity 1.6s; }
   #room.lit canvas { opacity: 1; }
@@ -46,6 +46,7 @@
   #works :focus-visible, footer a:focus-visible, dialog button:focus-visible { outline: 2px solid #f0c674; outline-offset: 3px; }
   @media (orientation: portrait) { :root { --shape: calc(960 / 1920); --foot: 140px; } #works li { left: var(--tx); top: var(--ty); width: 38%; } #works li:last-child { width: 13%; } }
   footer { min-height: var(--foot); padding: 8px 22px calc(12px + env(safe-area-inset-bottom)); text-align: center; }
+  @media (max-height: 480px) and (orientation: landscape) { :root { --foot: 84px; } footer { padding: 4px 16px 6px; } body footer p { font-size: 11px; line-height: 1.5; max-width: none; } body h1 { font-size: .95rem; margin: 0; } }
   h1 { font-size: 1.1rem; font-weight: 400; color: #ecd9b0; margin: 0 0 2px; }
   footer p { margin: 0 auto; max-width: 62em; font-size: 13px; line-height: 1.6; color: #a39679; text-wrap: balance; }
   footer a { color: #d8c08e; text-underline-offset: 4px; text-decoration-thickness: 1px; }
@@ -173,6 +174,8 @@ vec3 facing(vec2 p) { vec2 q = fold(p), f = (vec2(map(q, vec2(0.)), map(q, vec2(
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size.x * lie.z - lie.xy, q = fold(p);
   float h = high(p), hole = open(p); vec3 c = vec3(0.);
+  // the front wall ends, broken, a little past its own edges; beyond that only the older one goes on
+  vec2 past = max(vec2(0.), max(-p, p - tex)); hole = max(hole, smoothstep(16., 26., length(past) + (noise(p * .045) - .5) * 26. + (noise(p * .19) - .5) * 9.));
   // loose pieces throw their shadows on the wall, away from the flame
   float veil = 1.;
   for (int i = 0; i < 9; i++) { vec4 b = loose[i]; float out_ = face[i].x; vec2 d = p - b.xy - (b.xy - flame.xy) * .16 * out_; float sa = sin(b.w), ca = cos(b.w); d = abs(mat2(ca, -sa, sa, ca) * d);
@@ -199,7 +202,7 @@ void main() {
     c = mix(c, b, hole);
   }
   // past the wall's own edges the light thins
-  vec2 past = max(vec2(0.), max(-p, p - tex)); c *= exp(-length(past) / 210.);
+  c *= exp(-length(past) / 210.);
   // the loose pieces, too near to be sharp
   for (int i = 0; i < 9; i++) { vec4 b = loose[i]; vec4 k = face[i]; vec2 d = p - b.xy; float R = b.z * (1. + k.x * .55), soft = .10 + k.x * .22;
     if (dot(d, d) > R * R * 4.5) continue;
