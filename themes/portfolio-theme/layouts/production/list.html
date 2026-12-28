@@ -165,7 +165,8 @@
 </section>
 
 <style>
-.mp-credits { white-space: pre; } /* a credit never breaks: the longest is a few pixels over the column on phones */
+.mp-credits { white-space: pre; } /* a credit stays on one line, a few pixels over the column on phones */
+@media (max-width: 374px) { .mp-credits { white-space: pre-line; } } /* where it would leave the screen, it wraps (Aster) */
 /* ── HEADER CLUSTER (title + filter bar) — fixed left, vertically
    centred, exactly like Archive's .arch-sidebar (archive/list.html),
    so the grid below reserves space for it via padding-left instead
