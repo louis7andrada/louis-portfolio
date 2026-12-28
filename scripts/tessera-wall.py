@@ -15,6 +15,7 @@ SIZE, FINE = (27, 12.5) if wide else (31, 15.5)
 R = 178 if wide else 176
 SITES = ({"two-halves": (330, 360), "tessera": (800, 820), "standing-in-the-water": (1080, 330), "the-place-kept": (1330, 850), "horus": (1690, 440)} if wide else
          {"standing-in-the-water": (660, 290), "two-halves": (270, 620), "tessera": (690, 940), "the-place-kept": (280, 1270), "horus": (670, 1600)})
+FALL = .55
 KEPT = (300, 900) if wide else (255, 1690)          # the place kept empty
 names = list(SITES); C = np.array([SITES[n] for n in names], float)
 
@@ -102,6 +103,9 @@ for j, nm in enumerate(names):
 
 gone = (np.arange(n) == 15) | (hole < 0) | ((rng.random(n) < .004) & (near > 40))
 for j in np.where((near > 30) & (rng.random(n) < .0009))[0]: gone |= (np.hypot(*(P - P[j]).T) < SIZE * 1.1) & (near > 25)
+# where the wall has come down: whole pieces, never near a work, and what is behind it shows (the page puts an older wall there)
+big_ = octaves((H, W), (74, 1), (30, .45)); at_ = big_[np.clip(P[:, 1], 0, H - 1).astype(int), np.clip(P[:, 0], 0, W - 1).astype(int)]
+fell = (near > 44) & (hole > 40) & (at_ - np.clip((95 - near) / 60, 0, 1) * .9 > FALL); gone |= fell
 tilt = rng.normal(0, .115, (n, 2)); tilt[near < -4] *= .75; tilt[:36] *= .55; tilt[gold > 0] *= 1.25; up = rng.normal(0, .9, n); up[gone] = -99
 
 # the surface: a piece stands proud, rounded at its broken edges, crooked, its face not quite flat
@@ -111,6 +115,9 @@ tile = 6.5 * rise + up[ID] + tilt[ID, 0] * (X - P[ID, 0]) + tilt[ID, 1] * (Y - P
 bed = -2.2 + octaves((H, W), (1.3, .32), (3, .6), (11, .7))
 bed = np.where(gone[ID], bed - 1.2 * np.clip(inn / 3, 0, 1), bed)
 h = np.where(cover > 0, np.maximum(bed, bed + (tile - bed) * cover), bed)
+from scipy.ndimage import distance_transform_edt
+deep = distance_transform_edt(fell[ID]) + octaves((H, W), (2.2, 1.3), (7, 2.2))                 # a broken lip of mortar, then nothing
+h = np.where(fell[ID], h - 7 * np.clip((deep - 4) / 5, 0, 1), h)
 ny, nx = np.gradient(h); ln = np.sqrt(nx ** 2 + ny ** 2 + 1); nx, ny = -nx / ln, -ny / ln
 ao = np.clip(1 - np.clip(blur(h, 5) - h, 0, 9) / 8, .18, 1)
 mort = np.array((92, 80, 66.)) * (1 + .13 * octaves((H, W), (1.1, .6), (16, .8)))[..., None]
