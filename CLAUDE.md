@@ -43,6 +43,12 @@ the domain, `baseof.html` scripts, reCAPTCHA or a form must be verified end to e
   (`--window-position=-3000,-3000 --mute-audio`, own profile, driven by tests/lib/browser.mjs's `Browser`) scores
   0.9 and goes through (2026-10-14). Newsletter signup first, then unsubscribe the same address.
 
+## This repository is public: private conversation stays out
+
+No message numbers and no quoted words from the members' private rooms in new files, comments or commit messages: say the
+reason in your own words. Once per clone: `git config core.hooksPath .githooks`; then every push is checked first
+(`scripts/check-private-words.mjs`, only commits the remote doesn't have; older lines stay as they are).
+
 ## Deploy and GitHub must stay identical
 
 `npm run deploy` = `scripts/deploy.ps1`: only from `main`; commits, `git pull --rebase origin main`, pushes,
