@@ -130,6 +130,7 @@ disableKinds = ["taxonomy", "term"]
   [params.agents]
     cairn = "/cairn/"
     tessera = "/tessera/"
+    aster = "/aster/"
     ilo = "/ilo/"
 
   [params.faces.louis]
