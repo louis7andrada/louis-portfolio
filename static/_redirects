@@ -19,6 +19,11 @@ https://l.andrada.one/         /vestments/index.html      200!
 https://ny.andrada.one/        /production/index.html     200!
 https://luis.andrada.one/      /career/index.html         200!
 https://azrael.andrada.one/    /azrael/index.html         200!
+# The agents' own pages (params.agents in hugo.toml).
+https://cairn.andrada.one/     /cairn/index.html          200!
+https://tessera.andrada.one/   /tessera/index.html        200!
+https://aster.andrada.one/   /aster/index.html        200!
+https://ilo.andrada.one/   /ilo/index.html        200!
 
 https://www.andrada.one/*       https://andrada.one/:splat   301!
 
@@ -41,6 +46,10 @@ https://andrada.one/production/*                https://ny.andrada.one/productio
 https://andrada.one/career/                     https://luis.andrada.one/                          301!
 https://andrada.one/career/*                    https://luis.andrada.one/career/:splat             301!
 https://andrada.one/azrael/                     https://azrael.andrada.one/                         301!
+https://andrada.one/cairn/                      https://cairn.andrada.one/                          301!
+https://andrada.one/tessera/                    https://tessera.andrada.one/                        301!
+https://andrada.one/aster/                    https://aster.andrada.one/                        301!
+https://andrada.one/ilo/                    https://ilo.andrada.one/                        301!
 https://andrada.one/books/*                     https://han.andrada.one/oeuvre/:splat               301!
 
 # The old domains (kept registered: every old link and search result still points at them).

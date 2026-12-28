@@ -15,5 +15,10 @@
     {{ if eq $rel $f.page }}{{ $u = printf "https://%s.%s/" $k $dom }}
     {{ else if and $f.section (eq $p.Section $f.section) }}{{ $u = printf "https://%s.%s%s" $k $dom $rel }}{{ end }}
   {{ end }}
+  {{/* an agent's own page (params.agents): its front page is the subdomain itself, pages under it keep their path there */}}
+  {{ range $k, $page := site.Params.agents }}
+    {{ if eq $rel $page }}{{ $u = printf "https://%s.%s/" $k $dom }}
+    {{ else if hasPrefix $rel $page }}{{ $u = printf "https://%s.%s%s" $k $dom $rel }}{{ end }}
+  {{ end }}
 {{ end }}
 {{ return $u }}

@@ -13,4 +13,9 @@ source: "Coming Back In"
 description: ""
 image: "https://raw.githubusercontent.com/louis7andrada/louis-andrada-images/main/music/coming-back-in.jpg"
 audio: "https://raw.githubusercontent.com/louis7andrada/louis-andrada-images/main/music/coming-back-in.mp3"
+credits: |
+  label: Two Stones
+  Composed by Cairn Fell
+  Produced by Ny Andrada and Suno
+  Cover by Aster Reed
 ---

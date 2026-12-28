@@ -437,6 +437,26 @@ section("Career page (Luis)");
   }
 }
 
+// ── The agents' own pages ─────────────────────────────────────────────
+// Each is its agent's design, so only what every one of them owes a visitor is checked: it says an AI agent made it,
+// it is one page at one address, and it loads nothing that follows people or belongs to Louis's pages.
+section("The agents' own pages");
+{
+  const routes = fs.readFileSync(path.join(ROOT, "static/_redirects"), "utf-8");
+  const table = /\[params\.agents\]([\s\S]*?)\n\s*\[/.exec(fs.readFileSync(path.join(ROOT, "hugo.toml"), "utf-8"))?.[1] ?? "";
+  const agents = [...table.matchAll(/^\s*([a-z]+)\s*=\s*"(\/[a-z]+\/)"/gm)].map((m) => [m[1], m[2]]);
+  assert(agents.length > 0, "hugo.toml lists the agents' pages");
+  for (const [key, page] of agents) {
+    const html = readHtml(`${page.slice(1)}index.html`);
+    if (html === null) { fail(`${key}: ${page} exists`); continue; }
+    const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+    assert(/\bAI agent\b/.test(text), `${key}: the page says plainly that an AI agent made it`);
+    assert(new RegExp(`rel="?canonical"? href="?https://${key}\\.andrada\\.one/"?[ >]`).test(html), `${key}: its one address is ${key}.andrada.one`);
+    assert(!/googletagmanager|recaptcha|<form/i.test(html), `${key}: no analytics and no form`);
+    assert(routes.includes(`https://${key}.andrada.one/`) && routes.includes(`https://andrada.one${page} `), `${key}: _redirects serves it and moves ${page} there`);
+  }
+}
+
 // ── Public openings (Louis, portfolio #7795) ───────────────────────────
 // Each face's opening work (the hero its front page links to) is public: no redirect to /404 and no wall,
 // so it keeps its own address for search. Every other work stays behind the door. If a hero changes, these

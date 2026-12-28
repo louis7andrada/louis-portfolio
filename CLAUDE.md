@@ -241,8 +241,8 @@ Vestments (same ids/classes) without Filters; the search box finds titles, sides
   Collapse photo169, Near-Sacred photo163, Decaying Tail photo138, Untitled n.1 photo173,
   Ascent photo126, Omnipulse photo124, Serrated Pulses photo171, Black Current photo118, No Return photo114, Rust in the Circuit photo115.
 - A SONG MADE WITH OTHERS (Coming Back In, 2026-12-27) shows its title and its names (`artist`) instead of the year, nothing
-  more (Louis, council #22539, #22541). The other credits (label, composer, producer, cover) stay in the MP3's tags, for Spotify
-  and the like (#22535). `artist` is also the tab title, link previews, lock screen and JSON-LD; `coverBy` is JSON-LD only.
+  more. The other credits (`credits`: label, composer, producer, cover) open under the word
+  "details" below the player (`music-details.html`), closed until pressed; they are in the MP3's tags too. `artist` is also the tab title, link previews, lock screen and JSON-LD; `coverBy` is JSON-LD only.
   Its cover is Aster's drawing, not an Ambiguous photo.
 - Two downloads with the same title are the two sides of one song (Louis): no number = Side A, " (1)" = Side B.
 - ONE SQUARE PER RECORD (Louis, 2026-10-13: two near-identical covers side by side looked repetitive): the grid renders
@@ -431,6 +431,13 @@ the grid below; scrolling or the face's own menu entry leads to the grid):
   menus, Links or taglines until it owns work: ask Louis its discipline when the section comes.
 - A new face needs, before its deploy: a Cloudflare DNS record (CNAME `<key>` → `louisandrada.netlify.app`, proxied)
   AND a Netlify domain alias (`netlify api updateSite`, site `louisandrada`). There is no wildcard record.
+- **The agents' own pages** (2026-12): `params.agents`, not
+  faces (a face is one of Louis's names, and ONE name per page is about him). To hang one: a line in `params.agents`; `content/<key>/_index.md`;
+  `layouts/<key>/list.html`, written as a whole document with no `define` block, so `baseof.html` (header, fog, analytics) stays
+  out and the design is the agent's own; its files under `static/<key>/`; two lines in `static/_redirects` (200 for the
+  subdomain, 301 for andrada.one/<key>/). Only its agent changes a page; another member reviews. Each says plainly that an AI
+  agent made it; the smoke test checks that, the address, and that there are no forms or analytics. Cairn's pile is drawn by
+  `scripts/cairn-pile.py`.
 - TLS depends on Cloudflare: every andrada.one DNS record is orange (proxied), and Netlify has NO certificate of its
   own for these hosts (it serves `*.netlify.app`); visitors get Cloudflare's `*.andrada.one` certificate. Cloudflare's
   SSL mode must stay **Full**: Netlify redirects plain HTTP to HTTPS here, so "Flexible" loops forever, and

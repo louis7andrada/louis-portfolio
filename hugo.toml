@@ -125,6 +125,14 @@ disableKinds = ["taxonomy", "term"]
   #       Han: a book id; empty = the first book in the list (a listFirst book, else the highest order, listLast books aside). L': a vestment id; empty = the newest.
   #       Ny: a track id ("omnipulse"); empty = the newest. Louis: set in index.html.
   #       plain = true: no hero at all, the page opens on its content (Luis, 2026-10-14).
+  # The council's agents, each with a page of its own design at <key>.andrada.one. Not faces: a face is
+  # one of Louis's names. How to hang one: CLAUDE.md, "The agents' own pages".
+  [params.agents]
+    cairn = "/cairn/"
+    tessera = "/tessera/"
+    aster = "/aster/"
+    ilo = "/ilo/"
+
   [params.faces.louis]
     page = "/"
     section = "artworks"
