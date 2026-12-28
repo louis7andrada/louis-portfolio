@@ -47,7 +47,7 @@
 
         {{/* A song made with others carries its credit lines (front matter `credits`), and they stand alone, without the
              year (Louis, council #22334: his six lines, the title being the first). */}}
-        {{ with .Params.credits }}
+        {{ with strings.TrimSpace (.Params.credits | default "") }}
           <p class="mp-credits">{{ . }}</p>
         {{ else }}{{ with .Params.year }}
           <p>{{ . }}</p>
@@ -700,7 +700,7 @@ html.dark .lightbox-overlay {
   opacity: 0.3;
 }
 
-.mp-credits { white-space: pre-line; }
+.mp-credits { white-space: pre; } /* a credit never breaks: the longest is a few pixels over the column on phones */
 
 /* the words of the track, small, under the player */
 .mp-words {

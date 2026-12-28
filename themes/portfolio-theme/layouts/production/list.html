@@ -85,7 +85,7 @@
       {{ with .Params.words }}{{ $words = $words | append . }}{{ end }}
       {{ $data = $data | append (dict "id" .Params.id "title" .Title "side" (.Params.side | default "") "year" .Params.year
           "style" (.Params.style | default "") "elements" (.Params.elements | default slice) "voice" (.Params.voice | default "")
-          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "credits" (.Params.credits | default "") "words" (.Params.words | default "")
+          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "credits" (strings.TrimSpace (.Params.credits | default "")) "words" (.Params.words | default "")
           "audio" (partial "audio-url.html" .Params.audio) "href" .RelPermalink
           "src" (partial "img-url.html" (dict "src" .Params.image "width" 1600 "keep" true))
           "grid" (partial "img-url.html" (dict "src" .Params.image "width" 1200 "quality" 90))) }}
@@ -165,7 +165,7 @@
 </section>
 
 <style>
-.mp-credits { white-space: pre-line; }
+.mp-credits { white-space: pre; } /* a credit never breaks: the longest is a few pixels over the column on phones */
 /* ── HEADER CLUSTER (title + filter bar) — fixed left, vertically
    centred, exactly like Archive's .arch-sidebar (archive/list.html),
    so the grid below reserves space for it via padding-left instead
