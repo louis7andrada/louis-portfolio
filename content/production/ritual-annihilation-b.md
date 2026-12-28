@@ -2,7 +2,7 @@
 id: "ritual-annihilation-b"
 title: "Ritual Annihilation"
 side: "B"
-order: 23
+order: 24
 year: 2026
 duration: 245
 style: "Hard Techno"

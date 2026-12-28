@@ -77,7 +77,7 @@
     var t = tracks[cur];
     try {
       navigator.mediaSession.metadata = t && window.MediaMetadata ? new MediaMetadata({
-        title: t.side ? t.title + " (Side " + t.side + ")" : t.title, artist: artist,
+        title: t.side ? t.title + " (Side " + t.side + ")" : t.title, artist: t.artist || artist,
         artwork: t.cover ? [{ src: new URL(t.cover, location.href).href, sizes: "1600x1600", type: "image/jpeg" }] : []
       }) : null;
     } catch (e) {}

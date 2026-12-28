@@ -45,9 +45,13 @@
           <p class="mp-sides">{{ range $sides }}<a href="{{ .RelPermalink }}" class="mp-side{{ if eq .RelPermalink $.RelPermalink }} active{{ end }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>Side {{ .Params.side }}</a>{{ end }}</p>
         {{ end }}
 
-        {{ with .Params.year }}
+        {{/* A song made with others carries its credit lines (front matter `credits`), and they stand alone, without the
+             year (Louis, council #22334: his six lines, the title being the first). */}}
+        {{ with strings.TrimSpace (.Params.credits | default "") }}
+          <p class="mp-credits">{{ . }}</p>
+        {{ else }}{{ with .Params.year }}
           <p>{{ . }}</p>
-        {{ end }}
+        {{ end }}{{ end }}
 
         {{/* No style line or description (Louis, portfolio #7923: no descriptions); the Filters keep their labels. */}}
       </div>
@@ -695,6 +699,8 @@ html.dark .lightbox-overlay {
 .rotate-hint:hover {
   opacity: 0.3;
 }
+
+.mp-credits { white-space: pre; } /* a credit never breaks: the longest is a few pixels over the column on phones */
 
 /* the words of the track, small, under the player */
 .mp-words {

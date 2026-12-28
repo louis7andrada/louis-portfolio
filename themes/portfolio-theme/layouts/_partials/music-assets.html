@@ -17,6 +17,7 @@
       {{- $list = $list | append (dict "id" .Params.id "title" .Title "side" (.Params.side | default "")
           "duration" (.Params.duration | default 0) "src" (partial "audio-url.html" .Params.audio)
           "cover" (partial "img-url.html" (dict "src" .Params.image "width" 1600 "keep" true))
+          "artist" (.Params.artist | default "")
           "thumb" (partial "img-url.html" (dict "src" .Params.image "width" 120 "quality" 85))
           "href" (partial "canonical.html" .)) -}}
     {{- end -}}

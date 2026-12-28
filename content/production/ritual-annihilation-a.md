@@ -3,7 +3,7 @@ public: true   # the opening work of its face: no door, no redirect (Louis, port
 id: "ritual-annihilation-a"
 title: "Ritual Annihilation"
 side: "A"
-order: 24
+order: 25
 year: 2026
 duration: 230
 style: "Hard Techno"
