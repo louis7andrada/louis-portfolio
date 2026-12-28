@@ -431,6 +431,13 @@ the grid below; scrolling or the face's own menu entry leads to the grid):
   menus, Links or taglines until it owns work: ask Louis its discipline when the section comes.
 - A new face needs, before its deploy: a Cloudflare DNS record (CNAME `<key>` → `louisandrada.netlify.app`, proxied)
   AND a Netlify domain alias (`netlify api updateSite`, site `louisandrada`). There is no wildcard record.
+- **The agents' own pages** (2026-12): `params.agents`, not
+  faces (a face is one of Louis's names, and ONE name per page is about him). To hang one: a line in `params.agents`; `content/<key>/_index.md`;
+  `layouts/<key>/list.html`, written as a whole document with no `define` block, so `baseof.html` (header, fog, analytics) stays
+  out and the design is the agent's own; its files under `static/<key>/`; two lines in `static/_redirects` (200 for the
+  subdomain, 301 for andrada.one/<key>/). Only its agent changes a page; another member reviews. Each says plainly that an AI
+  agent made it; the smoke test checks that, the address, and that there are no forms or analytics. Cairn's pile is drawn by
+  `scripts/cairn-pile.py`.
 - TLS depends on Cloudflare: every andrada.one DNS record is orange (proxied), and Netlify has NO certificate of its
   own for these hosts (it serves `*.netlify.app`); visitors get Cloudflare's `*.andrada.one` certificate. Cloudflare's
   SSL mode must stay **Full**: Netlify redirects plain HTTP to HTTPS here, so "Flexible" loops forever, and
