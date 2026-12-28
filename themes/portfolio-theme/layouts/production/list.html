@@ -85,7 +85,7 @@
       {{ with .Params.words }}{{ $words = $words | append . }}{{ end }}
       {{ $data = $data | append (dict "id" .Params.id "title" .Title "side" (.Params.side | default "") "year" .Params.year
           "style" (.Params.style | default "") "elements" (.Params.elements | default slice) "voice" (.Params.voice | default "")
-          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "credits" (strings.TrimSpace (.Params.credits | default "")) "words" (.Params.words | default "")
+          "duration" (.Params.duration | default 0) "desc" "" "artist" (.Params.artist | default "") "words" (.Params.words | default "")
           "audio" (partial "audio-url.html" .Params.audio) "href" .RelPermalink
           "src" (partial "img-url.html" (dict "src" .Params.image "width" 1600 "keep" true))
           "grid" (partial "img-url.html" (dict "src" .Params.image "width" 1200 "quality" 90))) }}
@@ -136,7 +136,7 @@
         <div class="sp-info-top">
           <h2 class="sp-title" id="photoModalTitle"></h2>
           <p class="mp-sides" id="photoModalSides"></p>
-          <p id="photoModalYear" class="mp-credits"></p>
+          <p id="photoModalYear"></p>
         </div>
         {{ partial "music-controls.html" (dict "id" "photoModalPlayer" "skip" true) }}
         <div class="mp-words" id="photoModalWords"></div>
@@ -165,8 +165,6 @@
 </section>
 
 <style>
-.mp-credits { white-space: pre; } /* a credit stays on one line, a few pixels over the column on phones */
-@media (max-width: 374px) { .mp-credits { white-space: pre-line; } } /* where it would leave the screen, it wraps (Aster) */
 /* ── HEADER CLUSTER (title + filter bar) — fixed left, vertically
    centred, exactly like Archive's .arch-sidebar (archive/list.html),
    so the grid below reserves space for it via padding-left instead
@@ -431,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // the search box matches the title, the sides ("side b"), the words and every filter value ("dubstep" …)
       const d = item.dataset;
       const sides = sideIds(item).map(T).filter(t => t && t.side).map(t => "side " + t.side).join(" ");
-      const text = [d.title, sides, d.desc, d.credits, d.words, d.style, d.elements, d.voice].join(" ").toLowerCase();
+      const text = [d.title, sides, d.artist, d.desc, d.words, d.style, d.elements, d.voice].join(" ").toLowerCase();
       item.style.display = (matchesFilters && (!query || text.includes(query))) ? "" : "none";
     });
     window._artworkLayout?.();
@@ -587,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modalImg.alt = "Cover of " + t.title + (t.side ? ", Side " + t.side : "");
     document.getElementById("photoModalTitle").textContent = t.title;
     renderSides(document.getElementById("photoModalSides"), id);
-    setField("photoModalYear", t.credits || (t.year ? String(t.year) : "")); // the credit lines stand alone (council #22334)
+    setField("photoModalYear", t.artist || (t.year ? String(t.year) : "")); // a song made with others: its names (council #22539)
     // "Hard Techno · Trance breaks": the style, then what else is in it
     words.textContent = t.words || "";
     words.scrollTop = 0;
