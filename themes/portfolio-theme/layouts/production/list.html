@@ -429,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // the search box matches the title, the sides ("side b"), the words and every filter value ("dubstep" …)
       const d = item.dataset;
       const sides = sideIds(item).map(T).filter(t => t && t.side).map(t => "side " + t.side).join(" ");
-      const text = [d.title, sides, d.desc, d.words, d.style, d.elements, d.voice].join(" ").toLowerCase();
+      const text = [d.title, sides, d.artist, d.desc, d.words, d.style, d.elements, d.voice].join(" ").toLowerCase();
       item.style.display = (matchesFilters && (!query || text.includes(query))) ? "" : "none";
     });
     window._artworkLayout?.();
@@ -585,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modalImg.alt = "Cover of " + t.title + (t.side ? ", Side " + t.side : "");
     document.getElementById("photoModalTitle").textContent = t.title;
     renderSides(document.getElementById("photoModalSides"), id);
-    setField("photoModalYear", t.year ? String(t.year) : "");
+    setField("photoModalYear", t.artist || (t.year ? String(t.year) : "")); // a song made with others: its names (council #22539)
     // "Hard Techno · Trance breaks": the style, then what else is in it
     words.textContent = t.words || "";
     words.scrollTop = 0;

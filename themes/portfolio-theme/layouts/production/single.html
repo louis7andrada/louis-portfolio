@@ -45,7 +45,8 @@
           <p class="mp-sides">{{ range $sides }}<a href="{{ .RelPermalink }}" class="mp-side{{ if eq .RelPermalink $.RelPermalink }} active{{ end }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>Side {{ .Params.side }}</a>{{ end }}</p>
         {{ end }}
 
-        {{ with .Params.year }}
+        {{/* a song made with others: its names instead of the year (Louis, council #22539, #22541) */}}
+        {{ with .Params.artist | default .Params.year }}
           <p>{{ . }}</p>
         {{ end }}
 
