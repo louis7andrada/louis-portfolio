@@ -4,7 +4,7 @@
      There is no picture of it. The script below lays every piece, about thirty thousand of them, each cut and tilted a little
      differently, along the curves of the doors, the way a mosaicist would. The browser draws them as real pieces in a real space; the lamp is wherever
      the hand is, and the fog hangs in sheets between the walls. Scrolling is walking.
-     Without WebGL the works are a plain list.
+     Without WebGL the same walls are painted on flat sheets and a plain canvas walks between them; without that too, the works are a plain list.
      To add a work: its <li> in the list, its picture in SIGNS (what colour the ring is at each point), and the walls follow by themselves. Plain HTML, nothing from the site's theme. -->
 <html lang="en">
 <head>
@@ -105,7 +105,7 @@
 </dialog>
 <script>
 (() => {
-  const by = (id) => document.getElementById(id), room = by("room"), stage = by("stage"), cv = by("fire"), show = by("show");
+  const by = (id) => document.getElementById(id), room = by("room"), stage = by("stage"), fire = by("fire"), show = by("show");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   // ---- the works
@@ -218,8 +218,8 @@
     parts[g] = { z, data, n: n / 4 };
   }
 
-  const gl = cv.getContext("webgl", { antialias: true, alpha: false, powerPreference: "low-power" });
-  if (!gl) return;
+  // Some browsers have no WebGL, or keep it shut for privacy. Then the same pieces are laid on flat sheets, and a plain canvas walks between them.
+  let cv = fire, pen = null; const gl = cv.getContext("webgl", { antialias: true, alpha: false, powerPreference: "low-power" });
   const FOG = `
 uniform vec3 eye, lamp; uniform float power;
 vec3 veil(vec3 c, vec3 p) {                                   // what the air between here and there takes away, and the lamp's light in it
@@ -261,11 +261,70 @@ void main() { vec2 f = vec2(p.x * .10 + own * .37 + time * (own - 2.5) * .0016, 
     const ix = new Uint16Array(most * 6); for (let i = 0; i < most; i++) ix.set([0, 1, 2, 0, 2, 3].map((k) => k + i * 4), i * 6);
     index = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     sheet = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sheet); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    // the fog's cloud: a small tile that repeats without a seam
+    const [n, puff] = cloud();
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, n, n, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, puff); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.clearColor(0, 0, 0, 1); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); live = true;
+  }
+
+  // the fog's cloud: a small tile that repeats without a seam
+  function cloud() {
     const n = 128, sum = new Float32Array(n * n); for (let c = 4, a = 1; c <= 64; c *= 2, a *= .55) { const g = Array.from({ length: c * c }, rnd); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const fx = x / n * c, fy = y / n * c, i = fx | 0, j = fy | 0; let u = fx - i, v = fy - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const G = (p, q) => g[(q % c) * c + p % c]; sum[y * n + x] += a * ((G(i, j) * (1 - u) + G(i + 1, j) * u) * (1 - v) + (G(i, j + 1) * (1 - u) + G(i + 1, j + 1) * u) * v); } }
     let lo = 9, hi = 0; for (const v of sum) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, n, n, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, Uint8Array.from(sum, (v) => (v - lo) / (hi - lo) * 255)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.clearColor(0, 0, 0, 1); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); live = true;
+    return [n, Uint8Array.from(sum, (v) => (v - lo) / (hi - lo) * 255)];
+  }
+
+  // ---- the same temple without WebGL: each wall and each floor is painted once, piece by piece; walking only makes the sheets larger
+  const PX = 190, HALF = 4.1, TALL = 5.4, FPX = 110, WIDE = 3.6; let part, puffs;
+  const sheetOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const hue = (c) => `rgb(${c.map((v) => Math.round(255 * Math.pow(Math.max(0, v) / (1 + Math.max(0, v) * .4), 1 / 2.2))).join()})`;
+  function paintWall(w, g) {
+    const f = new Float32Array(w.data), sb = new Int8Array(w.data), ub = new Uint8Array(w.data), deep = GAP + (g ? 0 : 2.2);
+    w.deep = deep; w.wall = sheetOf(HALF * 2 * PX, TALL * PX); w.gilt = sheetOf(HALF * 2 * PX, TALL * PX); w.floor = sheetOf(WIDE * 2 * FPX, deep * FPX);
+    const W = w.wall.getContext("2d"), G = w.gilt.getContext("2d"), F = w.floor.getContext("2d"), WARM = [1, .74, .46], COOL = [.10, .16, .23], PALE = [.21, .19, .17];
+    for (let i = 0; i < w.n; i++) {
+      const o = i * 96, ny = sb[o + 15] / 127, floor = ny > .7, kind = ub[o + 21], gold = kind === 1, s = ub[o + 22] / 255, c = [18, 19, 20].map((j) => (ub[o + j] / 255) ** 2), nz = Math.abs(sb[o + (floor ? 15 : 16)] / 127);
+      const lit = c.map((v, j) => (v * WARM[j] * (gold ? .75 : 1.25) * nz * 1.9 + v * (gold ? PALE : COOL)[j] * .5) * (.86 + .28 * ((s * 13) % 1)));
+      const path = (ctx) => { ctx.beginPath(); for (let v = 0; v < 4; v++) { const q = (o + v * 24) / 4; ctx.lineTo(floor ? (f[q] + WIDE) * FPX : (f[q] + HALF) * PX, floor ? (f[q + 2] - w.z) * FPX : (TALL - f[q + 1]) * PX); } ctx.fill(); };
+      const to = floor ? F : W; to.fillStyle = hue(lit); path(to);
+      if (gold && !floor) { const flash = ((s * 91) % 1) ** 4; if (flash > .12) { G.fillStyle = hue(c.map((v, j) => v * WARM[j] * flash * 5)); path(G); } }   // the ones that happen to face the lamp
+    }
+  }
+  function openFlat() {
+    live = false; if (cv.getContext("2d") === null) { const c = cv.cloneNode(); cv.replaceWith(c); cv = c; }
+    pen = cv.getContext("2d", { alpha: false }); if (!pen) throw new Error("no canvas"); scale = Math.min(scale, 1); size = "";
+    parts.forEach(paintWall); part = sheetOf(1, 1);
+    const [n, a] = cloud(); puffs = sheetOf(n, n); const x = puffs.getContext("2d"), im = x.createImageData(n, n); a.forEach((v, i) => { const k = Math.min(1, Math.max(0, (v / 255 - .40) / .40)); im.data.set([92, 88, 80, k * k * (3 - 2 * k) * Math.sin(Math.floor(i / n) / (n - 1) * Math.PI) ** 1.5 * 255], i * 4); }); x.putImageData(im, 0, 0);
+    live = true;
+  }
+  function drawFlat(W, H, eye, up, tall, lamp, power, t) {
+    if (part.width !== W || part.height !== H) { part.width = W; part.height = H; }
+    const f = H / 2 / tall, tilt = Math.tan(up), sx = (x, d) => W / 2 + f * (x - eye[0]) / d, sy = (y, d) => H / 2 - f * ((y - eye[1]) / d - tilt), P = part.getContext("2d");
+    const lx = sx(lamp[0], eye[2] - lamp[2]), ly = sy(lamp[1], eye[2] - lamp[2]);
+    pen.globalCompositeOperation = "source-over"; pen.globalAlpha = 1; pen.fillStyle = "#0b0d10"; pen.fillRect(0, 0, W, H);
+    for (let g = WALLS - 1; g >= 0; g--) {
+      const w = parts[g], d = eye[2] - w.z; if (d < -.1 || d > GAP * 4.6) continue;
+      P.globalCompositeOperation = "source-over"; P.globalAlpha = 1; P.clearRect(0, 0, W, H);
+      const wall = (c) => { if (d > .1) P.drawImage(c, sx(-HALF, d), sy(TALL, d), HALF * 2 * f / d, TALL * f / d); };
+      wall(w.wall);
+      // the lamp: near it the stones keep their colour, away from it they go dark, and a wall the lamp has already passed is only a shape
+      const lz = d - (eye[2] - lamp[2]), air = 1 - Math.exp(-d * d * .0125 - d * .03), fade = Math.min(1, Math.max(0, (d + .1) / .5));
+      const shine = (cx, cy, m, h, k) => { const light = P.createRadialGradient(cx, cy, 0, cx, cy, 5 * m); for (let i = 0; i <= 8; i++) { const r = 5 * (i / 8) ** 1.6; light.addColorStop((i / 8) ** 1.6, `rgba(3,5,8,${1 - Math.min(1, .16 + k * power * 2.7 / (.3 + (h * h + r * r) * .85))})`); }
+        P.globalCompositeOperation = "source-atop"; P.fillStyle = light; P.fillRect(0, 0, W, H); P.fillStyle = `rgba(27,28,30,${air})`; P.fillRect(0, 0, W, H); pen.globalAlpha = fade; pen.drawImage(part, 0, 0); pen.globalAlpha = 1; };
+      const faces = Math.min(1, Math.max(0, lz / .7)); if (d > .1) shine(lx, ly, f / d, lz, faces);
+      P.globalCompositeOperation = "source-over"; P.clearRect(0, 0, W, H);
+      // the floor, a line of the screen at a time: the lower the line, the nearer the stone
+      const top = Math.max(0, Math.floor(sy(0, Math.max(.1, d)))), thick = H > 500 ? 2 : 1;
+      for (let y = top; y < H; y += thick) { const far = f * eye[1] / (y + thick / 2 - H / 2 - f * tilt); if (!(far > 0) || far > d) continue; const row = (d - far) * FPX; if (row >= w.floor.height) break; P.drawImage(w.floor, 0, Math.min(row, w.floor.height - 1), w.floor.width, 1, sx(-WIDE, far), y, WIDE * 2 * f / far, thick); }
+      shine(lx, sy(0, eye[2] - lamp[2]), f / (eye[2] - lamp[2]), lamp[1] * .8, 1.2);
+      if (d > .3 && d < GAP * 1.6 && faces) {                                    // gold that catches the lamp
+        P.globalCompositeOperation = "source-over"; P.clearRect(0, 0, W, H); const gleam = Math.min(1, faces * power * 1.6 / (.3 + lz * lz * .6)); wall(w.gilt); P.globalCompositeOperation = "destination-in"; const spot = P.createRadialGradient(lx, ly, 0, lx, ly, 2.6 * f / d); spot.addColorStop(0, `rgba(0,0,0,${gleam})`); spot.addColorStop(.4, `rgba(0,0,0,${.4 * gleam})`); spot.addColorStop(1, "rgba(0,0,0,0)"); P.fillStyle = spot; P.fillRect(0, 0, W, H);
+        pen.globalCompositeOperation = "lighter"; pen.drawImage(part, 0, 0); pen.globalCompositeOperation = "source-over";
+      }
+      const fd = d - GAP * .4; if (fd > .5) { const big = Math.ceil(6.5 * f / fd), y = sy(1.7, fd); pen.globalAlpha = .30 * Math.min(1, (fd - .5) / 1.5); const slide = Math.round((((t * .0045 * (g - 2.5) + g * .37) % 1) + 1) % 1 * big); for (let x = (W >> 1) - big * 2 + slide; x < W; x += big) if (x + big > 0) pen.drawImage(puffs, x, y - big * .34, big, big * .7); pen.globalAlpha = 1; }
+    }
+    const glow = pen.createRadialGradient(lx, ly, 0, lx, ly, f * .9), b = .11 * power; glow.addColorStop(0, `rgba(255,176,92,${b})`); glow.addColorStop(.35, `rgba(214,128,58,${b * .4})`); glow.addColorStop(1, "rgba(160,80,30,0)");
+    pen.globalCompositeOperation = "lighter"; pen.fillStyle = glow; pen.fillRect(0, 0, W, H); pen.globalCompositeOperation = "source-over";
+    return [sx, sy, f];
   }
 
   // ---- walking
@@ -276,15 +335,18 @@ void main() { vec2 f = vec2(p.x * .10 + own * .37 + time * (own - 2.5) * .0016, 
   const touch = (e) => { const r = stage.getBoundingClientRect(); hand = [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2]; handAt = performance.now(); wake(); };
   stage.addEventListener("pointermove", touch, { passive: true }); stage.addEventListener("pointerdown", touch, { passive: true });
   by("works").addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) { stage.scrollTop = 0; scrollTo({ top: scrollFor(works.indexOf(e.target.closest("li"))), behavior: calm.matches ? "auto" : "smooth" }); } });
-  const fail = () => { live = false; document.body.classList.remove("lit"); works.forEach((li) => { li.style.transform = ""; }); };
+  const plain = () => { live = false; document.body.classList.remove("lit"); works.forEach((li) => { li.style.transform = ""; }); };
+  // if WebGL gives up, the flat temple takes over; if that fails as well, the works are a plain list
+  const fail = () => { if (pen) return plain(); try { openFlat(); wake(); } catch { plain(); } };
   function frame(now) { asked = 0; try { draw(now); } catch { fail(); } }
+  const place = (li, px, py, big) => { li.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${big.toFixed(3)})`; li.style.setProperty("--un", (1 / big).toFixed(3)); };
   function draw(now) {
     if (!live || document.hidden || show.open) return;
     const r = room.getBoundingClientRect(); if (r.bottom < 0) return;
     if (now - was < 24) return wake();
-    const dt = Math.min(.25, (now - was) / 1000), t = now / 1000; if (was && now - was < 500) { slow = slow * .94 + (now - was) * .06; if (slow > 50 && scale > .6) { scale *= .8; slow = 30; } } was = now;   // a slow machine gets fewer pixels
+    const dt = Math.min(.25, (now - was) / 1000), t = now / 1000; if (was && now - was < 500) { slow = slow * .94 + (now - was) * .06; if (slow > 50 && scale > (pen ? .4 : .6)) { scale *= .8; slow = 30; } } was = now;   // a slow machine gets fewer pixels
     const w = Math.round(stage.clientWidth * scale), h = Math.round(stage.clientHeight * scale), cap = Math.min(1, 2200 / Math.max(w, h)), W = Math.round(w * cap), H = Math.round(h * cap);
-    if (size !== W + "x" + H) { size = W + "x" + H; cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+    if (size !== W + "x" + H) { size = W + "x" + H; cv.width = W; cv.height = H; if (!pen) gl.viewport(0, 0, W, H); }
     const want = zOf(goal()), near = calm.matches ? 1 : 1 - Math.exp(-dt * 6); z += (want - z) * near;
     const held = hand && now - handAt < 6000, to = held ? hand : calm.matches ? [.15, .25] : [Math.sin(t * .37) * .55, .28 + Math.sin(t * .53 + 1) * .38], k = calm.matches ? 1 : 1 - Math.exp(-dt * (held ? 7 : 1.6));
     at = at.map((v, i) => v + (to[i] - v) * k); if (!calm.matches) sway = sway.map((v, i) => v + (at[i] - v) * (1 - Math.exp(-dt * 1.8)));
@@ -295,6 +357,7 @@ void main() { vec2 f = vec2(p.x * .10 + own * .37 + time * (own - 2.5) * .0016, 
     const ty = -(eye[1] * c + eye[2] * s), tz = -(-eye[1] * s + eye[2] * c);
     const cam = new Float32Array([fx, 0, 0, 0, 0, fy * c, -s * A, s, 0, fy * s, c * A, -c, -eye[0] * fx, fy * ty, A * tz + D, -tz]);
     const q = calm.matches ? 0 : Math.sin(t * 7.3) * .35 + Math.sin(t * 11.9 + 1) * .25 + Math.sin(t * 2.7 + 2) * .4, reach = 2.15 + Math.max(0, z) * .9, lamp = [eye[0] + at[0] * tall * aspect * reach, Math.max(.12, eye[1] + (at[1] * tall + up) * reach), z - reach], power = (1 + q * .07) * (1 + Math.max(0, z) * .55) * Math.min(1, (now - born) / 2200);
+    let seen = null; if (pen) seen = drawFlat(W, H, eye, up, tall, lamp, power, t); else {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const common = (u) => { gl.useProgram(u.pr); gl.uniformMatrix4fv(u.cam, false, cam); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.lamp, lamp); gl.uniform1f(u.power, power); gl.uniform1f(u.time, calm.matches ? 0 : t % 3600); };
     common(mist); common(stone);
@@ -306,19 +369,20 @@ void main() { vec2 f = vec2(p.x * .10 + own * .37 + time * (own - 2.5) * .0016, 
       gl.useProgram(mist.pr); gl.enable(gl.BLEND); gl.depthMask(false); stone.a.forEach((a) => { if (a >= 0) gl.disableVertexAttribArray(a); }); gl.bindBuffer(gl.ARRAY_BUFFER, sheet); gl.enableVertexAttribArray(mist.a[0]); gl.vertexAttribPointer(mist.a[0], 2, gl.FLOAT, false, 0, 0);
       for (const f of [.28, .68]) { const zz = p.z + GAP * f; if (zz > z - .5) continue; gl.uniform1f(mist.z, zz); gl.uniform1f(mist.own, g + f * 3); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       gl.disableVertexAttribArray(mist.a[0]);
-    }
+    } }
     // each work's link lies over its ring
     works.forEach((li, i) => { const y = RINGY - eye[1], d = z - parts[i].z, cz = d * c + y * s, on = d > 1.5 && d < GAP * 1.12; li.classList.toggle("near", on); if (cz <= .2) return;
+      if (seen) { const k = stage.clientWidth / W; return place(li, seen[0](0, d) * k, seen[1](RINGY, d) * stage.clientHeight / H, RING * 1.12 * 2 * seen[2] / d * k / 100); }
       const px = (1 - eye[0] * fx / cz) / 2 * stage.clientWidth, py = (1 - fy * (y * c - d * s) / cz) / 2 * stage.clientHeight, big = RING * 1.12 * fy / cz * stage.clientHeight / 100;
-      li.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${big.toFixed(3)})`; li.style.setProperty("--un", (1 / big).toFixed(3)); });
+      place(li, px, py, big); });
     title.style.opacity = Math.max(0, 1 - (START - z) / 1.3);
     if (!calm.matches ? now - Math.max(born, handAt, moved) < 90000 : Math.abs(want - z) > .001 || now - born < 2400) wake();   // after a minute and a half alone, it rests
   }
   let moved = 0; const wake = () => { if (!asked) asked = requestAnimationFrame(frame); };
   addEventListener("scroll", () => { moved = performance.now(); wake(); }, { passive: true }); addEventListener("resize", wake); document.addEventListener("visibilitychange", wake); show.addEventListener("close", wake);
-  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
+  fire.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
   // the pieces are laid one wall at a time, so the page never stands still while it's built
-  let g = 0; (function next() { try { if (g < WALLS) { layWall(g++); setTimeout(next); return; } build(); document.body.classList.add("lit"); born = performance.now(); z = zOf(goal()); wake(); } catch { fail(); } })();
+  let g = 0; (function next() { try { if (g < WALLS) { layWall(g++); setTimeout(next); return; } if (gl) try { build(); } catch { openFlat(); } else openFlat(); document.body.classList.add("lit"); born = performance.now(); z = zOf(goal()); wake(); } catch { plain(); } })();
 })();
 </script>
 </body>
