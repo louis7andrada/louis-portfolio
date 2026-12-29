@@ -6,37 +6,39 @@ function cairnPile(canvas, src, keeperSrc) {
   var fs = `precision highp float;
   uniform sampler2D R, F, K; uniform vec2 size; uniform vec3 lamp; uniform vec3 moon; uniform float t, on, there; uniform vec2 kp; varying vec2 p;
   const vec3 eye = vec3(0., .95, -6.4);
-  float pan(float k, vec2 q) { q = clamp(q, vec2(.001, .002), vec2(.999, .998)); return texture2D(R, vec2(q.x, (q.y + k) / 4.)).r; }
+  float pan(float k, vec2 q) { q = clamp(q, vec2(.001, .002), vec2(.999, .998)); return texture2D(R, vec2((q.x + mod(k, 2.)) / 2., (q.y + floor(k / 2.)) / 3.)).r; }
   vec3 dir(vec2 q) { return vec3((q.x - .5) * 1.6 / 1.62, (.66 - q.y) / 1.62, 1.); }
   vec2 back(vec3 P) { vec3 v = P - eye; return vec2(v.x / v.z * 1.62 / 1.6 + .5, .66 - v.y / v.z * 1.62); }
-  float deep(vec2 q) { float z = pan(3., q); return z > .965 ? 99. : 5.3 + 2.3 * z; }
+  float deep(vec2 q) { return pan(4., q) < .5 ? 99. : 5.3 + 2.3 * pan(3., q); }
   float fog(vec2 q) { return texture2D(F, q).r * .55 + texture2D(F, q * 2.13 + .37).r * .3 + texture2D(F, q * 4.7 + .11).r * .15; }
   float grain(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
   float reach(vec3 P, vec3 to, float far, float j) { // is something between here and the light?
     float s = 1.; for (int i = 0; i < 22; i++) { float k = (float(i) + j) / 22.; k = k * k * far + .012; vec3 Q = P + to * k; vec2 q = back(Q);
       if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) break; float over = (Q.z - eye.z) - deep(q); if (over > .012 && over < .75) s = min(s, 1. - smoothstep(.012, .05, over)); } return s; }
   void main() {
-    vec2 q = p; vec3 d = dir(q); float z = deep(q); bool rock = z < 90.; vec3 P, N; float alb = pan(2., q); float j = grain(gl_FragCoord.xy + fract(t) * 7.);
-    if (!rock) { z = d.y < -.002 ? min(-eye.y / d.y, 60.) : 60.; } P = eye + d * z;
-    float c = 0.;
-    if (z < 40.) {
-      N.xy = vec2(pan(0., q), pan(1., q)) * 2. - 1.; N.z = -sqrt(max(0., 1. - dot(N.xy, N.xy))); N = normalize(N);
-      vec3 L = lamp - P; float r = length(L); L /= r; float lam = max(0., dot(N, L)); vec3 V = -normalize(d);
-      float a = on * 1.25 / (.22 + r * r * r * 2.1);
+    vec2 q = p; vec3 d = dir(q), V = -normalize(d); float j = grain(gl_FragCoord.xy + fract(t) * 7.), cover = smoothstep(.25, .75, pan(4., q));
+    // two answers for each point, the rock and what is behind it, mixed at the rock's edge, so the edge is never a hard step
+    float zr = 5.3 + 2.3 * pan(3., q), zg = d.y < -.002 ? min(-eye.y / d.y, 60.) : 60., cr = 0., cg = 0.;
+    for (int k = 0; k < 2; k++) {
+      bool rock = k == 0; float z = rock ? zr : zg; if (rock ? cover <= 0. : (cover >= 1. || z > 40.)) continue;
+      vec3 P = eye + d * z, N = vec3(0., 1., 0.); if (rock) { N.xy = vec2(pan(0., q), pan(1., q)) * 2. - 1.; N.z = -sqrt(max(0., 1. - dot(N.xy, N.xy))); N = normalize(N); }
+      vec3 L = lamp - P; float r = length(L), c = 0.; L /= r; float lam = max(0., dot(N, L)), a = on * 1.25 / (.22 + r * r * r * 2.1);
       float wet = pow(max(0., dot(N, normalize(L + V))), 26.) * .22;
       if (lam > 0.) c += (lam + wet) * a * reach(P + N * .012, L, min(r, 2.2), j);
       float m = max(0., dot(N, moon)); if (m > 0.) c += m * .20 * reach(P + N * .012, moon, 2.2, j);
-      c += .008 * (.6 + .4 * N.y); c *= alb * alb * (rock ? 2.6 : 1.) ; if (!rock) c *= exp(-abs(P.x) / 2.6 - max(P.z, 0.) / 3.);
+      c += .008 * (.6 + .4 * N.y); float alb = pan(rock ? 2. : 5., q); c *= alb * alb * (rock ? 2.6 : exp(-abs(P.x) / 2.6 - max(P.z, 0.) / 3.));
+      if (rock) cr = c; else cg = c;
     }
-    // the fog is five sheets, some behind the stones, some between them and you; each one catches the lamp by itself
+    // the fog is six sheets, some behind the stones, some between them and you; each one catches the lamp by itself
     for (int i = 0; i < 6; i++) {
-      float n = float(i), sz = 2.6 - n * .78; float Z = sz - eye.z; if (Z > z) continue; vec3 S = eye + d * Z;
+      float n = float(i), sz = 2.6 - n * .78, Z = sz - eye.z; vec3 S = eye + d * Z;
       vec2 f = vec2(S.x * .115 + t * (.0035 + .0016 * n) * (mod(n, 2.) < .5 ? 1. : -1.) + n * .31, S.y * .19 + n * .23 - t * .0006);
-      float w = fog(f + .05 * fog(f * 1.7 + t * .002)); w = smoothstep(.40, .74, w); float low = exp(-max(S.y - .05, 0.) * (sz > 0. ? .42 : 1.25)); w *= low * smoothstep(0., .55, z - Z) * smoothstep(-.02, .5, S.y + .12);
-      vec3 L = lamp - S; float l2 = dot(L, L); float g = on * .20 / (.16 + l2 * 1.7) + .022 + .045 * exp(-(S.x - 1.) * (S.x - 1.) * .5 - (S.y - 1.7) * (S.y - 1.7) * .5);
-      if (i == 3) { vec2 kq = (q - kp) / vec2(.1075, .3687); if (kq.x > 0. && kq.x < 1. && kq.y > 0. && kq.y < 1.) c *= 1. - there * texture2D(K, kq).a; }
-      float thick = sz > 0. ? .62 : .34; c = mix(c, g * 1.15, w * thick);
+      float w = fog(f + .05 * fog(f * 1.7 + t * .002)); w = smoothstep(.40, .74, w) * exp(-max(S.y - .05, 0.) * (sz > 0. ? .42 : 1.25)) * smoothstep(-.02, .5, S.y + .12) * (sz > 0. ? .62 : .34);
+      vec3 L = lamp - S; float l2 = dot(L, L), g = on * .20 / (.16 + l2 * 1.7) + .022 + .045 * exp(-(S.x - 1.) * (S.x - 1.) * .5 - (S.y - 1.7) * (S.y - 1.7) * .5);
+      if (i == 3) { vec2 kq = (q - kp) / vec2(.1075, .3687); if (kq.x > 0. && kq.x < 1. && kq.y > 0. && kq.y < 1.) cg *= 1. - there * texture2D(K, kq).a; }
+      cr = mix(cr, g * 1.15, w * smoothstep(0., .55, zr - Z)); cg = mix(cg, g * 1.15, w * smoothstep(0., .55, zg - Z));
     }
+    float c = mix(cg, cr, cover);
     c = 1. - exp(-c * 1.65); c = pow(c, 1. / 1.75); c *= smoothstep(0., .16, q.y) * smoothstep(1., .78, q.y); c += (grain(gl_FragCoord.xy * 1.7) - .5) * .014;
     gl_FragColor = vec4(vec3(c + .018), 1.);
   }`;

@@ -101,13 +101,22 @@ ao[m]=o*np.clip(.35+P[m][:,1]*2.2,.35,1)
 stain=np.where(solid,fbm(P[...,0]*4+P[...,2]*3,P[...,1]*5,4),0); grit=np.where(solid,fbm(P[...,0]*40,P[...,1]*47+P[...,2]*31,4),0)
 alb=np.clip(.50+.32*stain+.30*grit,.08,1)
 
-# four grey panels, one above the other: normal x, normal y, how much light comes back, depth (5.3 to 7.6 from the eye; white: open)
-st=(ID>=0)|(ID==-3); zz=np.where(st,((Z-5.3)/2.3).clip(0,.94),1.)
+# six grey panels, two across and three down: normal x, normal y / how much light the rock gives back, depth (5.3 to 7.6 from the
+# eye) / where the rock is, with a soft edge, the ground's own light. The rock's panels run on a little past its edge, so no
+# half-rock, half-nothing is ever read there.
+st=(ID>=0)|(ID==-3)
+def past(a,n=10):
+    a=np.where(st,a,0).astype('f4'); k=st.astype('f4')
+    for _ in range(n):
+        A=np.pad(a*(k>0),1); K=np.pad((k>0).astype('f4'),1); sa=sum(np.roll(A,(i,j),(0,1)) for i in (-1,0,1) for j in (-1,0,1))[1:-1,1:-1]; sk=sum(np.roll(K,(i,j),(0,1)) for i in (-1,0,1) for j in (-1,0,1))[1:-1,1:-1]
+        new=(k==0)&(sk>0); a[new]=sa[new]/sk[new]; k[new]=1
+    return a
+rel=[past(N[...,0])*.5+.5,past(N[...,1])*.5+.5,past(ao*alb),past(((Z-5.3)/2.3).clip(0,1)),st.astype('f4'),np.where(ID==-1,ao*alb,0)]
 def relief(name,w,q):
-    f=lambda a,how: np.asarray(Image.fromarray(a.astype('f4')).resize((w,w*5//8),how)).clip(0,1)
-    ps=[f(N[...,0]*.5+.5,Image.LANCZOS),f(N[...,1]*.5+.5,Image.LANCZOS),f(np.where(st|(ID==-1),ao*alb,0),Image.LANCZOS),f(zz,Image.BILINEAR)]
-    Image.fromarray((np.concatenate(ps)*255+.5).astype('uint8')).save('static/cairn/'+name,quality=q,method=6)
+    p=[np.asarray(Image.fromarray(a.astype('f4')).resize((w,w*5//8),Image.LANCZOS)).clip(0,1) for a in rel]
+    Image.fromarray((np.block([[p[0],p[1]],[p[2],p[3]],[p[4],p[5]]])*255+.5).astype('uint8')).save('static/cairn/'+name,quality=q,method=6)
 relief('relief.webp',1600,76); relief('relief-s.webp',960,78)
+
 # the keeper: only where the fog isn't
 def keeper():
     k=np.zeros((900,420)); Y,X=np.mgrid[0:900,0:420].astype(float); x=(X-210)/900; y=Y/900
