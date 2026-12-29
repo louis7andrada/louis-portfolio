@@ -29,10 +29,13 @@ def cell(x,y):       # broken blocks: each its own height, straight edges betwee
     return o-.5
 def shape(name="mid"):
     o,top,w0,grow,led,_,_=LAYERS[name]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); x=(xx-W/2)/W; y=yy/W
-    wx=fbm(x*5+o,y*5,3)*.05; wy=fbm(x*5-9,y*5+o,3)*.05; tilt=y+.16*x*np.sin(o)+.08*fbm(x*2+o,y*2,4); big=fbm(x*2.6+o,y*2.1,5)
-    t=tilt*led; bed=np.floor(t); fr=t-bed; out=n2(bed*7.3+o,x*2.2+bed*3.1)
-    s2=tilt*52+.8*n2(x*4,y*9+o); b2=np.floor(s2); f2=s2-b2; keep=np.clip(n2(x*9,b2*3.3)*4+.5,0,1)
-    z=.17*big+.10*out*(1-np.clip((fr-.90)/.10,0,1))+.040*cell((x+wx)*10,(tilt+wy)*15)+.030*cell((x+wx)*21+5,(tilt+wy)*30)+.014*cell((x+wx)*34+2,(tilt+wy)*80)+.007*cell((x+wx)*50,(tilt+wy)*105+9)-.007*keep*np.clip((f2-.82)/.1,0,1)*np.clip((1-f2)/.06,0,1)+.030*fbm(x*13+o,y*17,7)
+    # stepped rock, as in the far cliff: every break is an edge, none runs on for long; upright joints cut the beds into blocks
+    warp=fbm(x*2+o,y*2,4); tilt=y+.12*x*np.sin(o)+.06*warp; big=fbm(x*2.6+o,y*2.1,6,True); t=tilt*led; bed=np.floor(t); fr=t-bed; out=n2(bed*7.3+o,x*2.2+bed*3.1)
+    def blocks(k,wide,seed):          # beds k to the unit, each cut at its own places; every block at its own depth
+        b=tilt*k+.35*n2(x*3+seed,y*3); r=np.floor(b); u=x*k*wide+T[(r.astype(int)*31+seed)&511,7]*9+.25*n2(x*k*2,b*2+seed); c=np.floor(u); e=np.minimum(np.minimum(b-r,1-(b-r))/1.,np.minimum(u-c,1-(u-c))/wide)
+        return T[(r.astype(int)*17+seed)&511,(c.astype(int)*29+r.astype(int)*13)&511]-.5, np.clip(1-e/.045,0,1)
+    b1,e1=blocks(9,.55,3); b2,e2=blocks(27,.6,41); b3,e3=blocks(80,.55,87); worn=np.clip(.5+2.2*fbm(x*4+o,y*4,3),0,1)
+    z=.17*big+.13*out*(1-np.clip((fr-.92)/.08,0,1))+.060*b1+.026*b2*(.4+worn)+.008*b3*worn-.006*e1-.004*e2*worn+.012*fbm(x*30+o,y*42,5)
     gy,gx=np.gradient(z,1./W); n=np.stack([-gx,gy,np.ones_like(z)],-1); n/=np.linalg.norm(n,axis=2)[...,None]
     d=np.clip(y-top,0,None); step=np.floor(d*5.5+.5*n2(d*3+o,x*0+np.sign(x)*4)); q=d*5.5-step; edge=w0+grow*(np.where(x>0,1.25,.95))*(step+np.clip(q*2.6-1.3,0,1))/5.5+.13*fbm(y*4.1+o,x*0+np.sign(x)*3+5,7)+.09*out+.05*cell(x*0+np.sign(x)*3,y*17)
     cover=np.where(y>top,np.clip((edge-np.abs(x))*W/2.2/S,0,1),0)*np.clip((y-top)/.05,0,1)

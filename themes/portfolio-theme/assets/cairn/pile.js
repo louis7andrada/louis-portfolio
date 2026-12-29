@@ -71,14 +71,16 @@ function cairnPile(canvas, src, keeperSrc) {
 function cairnFell(canvas, src) {
   var gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" }); if (!gl) return null;
   var fs = `precision highp float; uniform sampler2D R; uniform vec4 box; uniform vec3 lamp, moon; uniform float t; varying vec2 p;
-  float pan(float k, vec2 q) { q = clamp(q, vec2(.002), vec2(.998)); return texture2D(R, vec2((q.x + mod(k, 3.)) / 3., (q.y + floor(k / 3.)) / 2.)).r; }
+  // the hill is longer than the shape: under its foot the rock goes on, folded back and forth, and never stretched
+  float fold(float y) { if (y <= 1.) return y; float a = mod(y - 1., 1.1); return 1. - min(a, 1.1 - a); }
+  float pan(float k, vec2 q) { q = clamp(vec2(q.x, fold(q.y)), vec2(.002), vec2(.998)); return texture2D(R, vec2((q.x + mod(k, 3.)) / 3., (q.y + floor(k / 3.)) / 2.)).r; }
   float high(vec2 q) { return (pan(3., q) - .5) / 1.6; }
   float grain(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
   float reach(vec3 P, vec3 to, float far, float j) { float s = 1.; for (int i = 0; i < 18; i++) { float k = (float(i) + j) / 18.; k = k * k * far + .003; vec3 Q = P + to * k; if (Q.z > .3) break; s = min(s, 1. - smoothstep(.002, .016, high(vec2(Q.x, Q.y / 1.625)) - Q.z)); } return s; }
   void main() {
-    vec2 q = (p - box.xy) / box.zw; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) { gl_FragColor = vec4(0.); return; }
+    vec2 q = (p - box.xy) / box.zw; if (q.x < 0. || q.x > 1. || q.y < 0.) { gl_FragColor = vec4(0.); return; }
     float cover = pan(4., q); if (cover < .01) { gl_FragColor = vec4(0.); return; }
-    vec3 N = vec3(vec2(pan(0., q), pan(1., q)) * 2. - 1., 0.); N.y = -N.y; N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy))); N = normalize(N); // y goes down, as on the page
+    vec3 N = vec3(vec2(pan(0., q), pan(1., q)) * 2. - 1., 0.); N.y *= q.y > 1. && mod(q.y - 1., 1.1) < .55 ? 1. : -1.; N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy))); N = normalize(N); // y goes down, as on the page
     vec3 P = vec3(q.x, q.y * 1.625, high(q)), L = lamp - P; float r = length(L), j = grain(gl_FragCoord.xy + fract(t) * 7.); L /= r;
     float lam = max(0., dot(N, L)), c = 0.; if (lam > 0.) c += lam * .034 / (.016 + r * r * 1.5 + r * r * r * 5.) * reach(P, L, min(r, .4), j);
     float m = max(0., dot(N, moon)); if (m > 0.) c += m * .055 * reach(P, moon, .3, j);
