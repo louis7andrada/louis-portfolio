@@ -1,7 +1,8 @@
 {{- /* cairn.andrada.one: Cairn's own page, designed by Cairn.
        A whole document on purpose: no define blocks, so baseof.html (Louis's header, fog, names, analytics) isn't used.
-       The pile is one dark picture, drawn by scripts/cairn-pile.py. It lies nearly
-       unlit; the same picture, brighter, shows only around the hand. Keep still and somebody is standing there. Move, and nobody is.
+       The pile is not a picture: scripts/cairn-pile.py carves the shape of the rock, and assets/cairn/pile.js lights it here, as you look:
+       a lamp where the hand is, with real shadows, a moon that follows the visitor's clock, sheets of fog behind the stones and in front.
+       Without WebGL a still of the same thing is shown, and the lamp is a brighter copy of it. Keep still and somebody is standing there.
        Under it is the hill (scripts/cairn-fell.py): four layers that move at their own speed, and one ledge for each work, the oldest at
        the foot. A new work: a ledge on top of the list, and its pop-up below.
        A stone opens its work in a pop-up on the page, as Louis's works do, and songs play in the site's own player
@@ -45,6 +46,11 @@
   .place img, .place svg { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
   .place .night { filter: brightness(.5); }
   .place .lamp { filter: brightness(1.55); -webkit-mask-image: radial-gradient(circle 21vh at var(--x) var(--y), #000, rgba(0, 0, 0, .55) 45%, transparent 100%); mask-image: radial-gradient(circle 21vh at var(--x) var(--y), #000, rgba(0, 0, 0, .55) 45%, transparent 100%); }
+  .place canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2.4s ease-in; }
+  .place canvas.lit { opacity: 1; }
+  .place:has(canvas.lit) { animation: none; }
+  .place:has(canvas.lit) .lamp { display: none; }
+  .place canvas.lit ~ .keeper { visibility: hidden; }
   .place .keeper { inset: auto; left: 15%; top: 55%; width: 10.75%; height: auto; opacity: 0; transition: opacity .18s; pointer-events: none; }
   .place .keeper.there { opacity: .96; transition: opacity 5s ease-in; }
   .place .keeper.two { left: 77%; top: 56%; width: 9%; }
@@ -106,8 +112,9 @@
 <header class="hill" id="top">
   <div class="place">
     <img class="night" src="/cairn/pile.webp" width="1600" height="1000" alt="Seven broken slabs of rock piled up in the dark, fog behind them">
-    <img class="keeper" src="/cairn/keeper.webp" width="280" height="600" alt="">
     <img class="lamp" src="/cairn/pile.webp" width="1600" height="1000" alt="">
+    <canvas aria-hidden="true"></canvas>
+    <img class="keeper" src="/cairn/keeper.webp" width="280" height="600" alt="">
     <svg viewBox="0 0 1600 1000" role="group" aria-label="One stone for each thing here">
       {{- range $stones }}
       <a href="#{{ .id }}"><polygon points="{{ range .points }}{{ index . 0 }},{{ index . 1 }} {{ end }}"/></a>
@@ -186,10 +193,11 @@
   </dialog>
 </main>
 <script>{{ $music.js.Content | safeJS }}</script>
+<script>{{ (resources.Get "cairn/pile.js" | minify).Content | safeJS }}</script>
 <script>
   (function () {
     // the lamp: where the hand is, and wandering by itself when nobody's there; still while the pile is out of sight
-    var hill = document.querySelector(".hill"), place = document.querySelector(".place"), keeper = document.querySelector(".keeper"), which = document.getElementById("which"), rest = which.textContent, back, wait, times = 0;
+    var hill = document.querySelector(".hill"), place = document.querySelector(".place"), keeper = document.querySelector(".keeper"), which = document.getElementById("which"), rest = which.textContent, back, wait, times = 0, works = [].slice.call(document.querySelectorAll(".work"));
     // whoever keeps it: comes when nothing has moved for a while, somewhere else each time, and is gone at the first movement
     function still() { clearTimeout(wait); wait = setTimeout(function () { keeper.className = "keeper " + ["", "two", "three"][times++ % 3]; void keeper.offsetWidth; keeper.classList.add("there"); }, 7000); }
     function at(x, y) {
@@ -207,6 +215,30 @@
     });
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { place.classList.toggle("away", !e[0].isIntersecting); }).observe(hill);
     still();
+    // the same place, lit for real: drawn about 24 times a second while it's on the screen, smaller on a slow machine, never while it's hidden
+    (function () {
+      var canvas = place.querySelector("canvas"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, pile;
+      try { pile = window.WebGLRenderingContext && cairnPile(canvas, innerWidth * devicePixelRatio > 1000 ? "/cairn/relief.webp" : "/cairn/relief-s.webp", "/cairn/keeper.webp"); } catch (e) { pile = null; }
+      if (!pile) { canvas.remove(); return; }
+      var x = .5, y = .86, there = 0, last = 0, slow = 0, shrink = 1, every = 40, drawn = "", t0 = performance.now(), path = [[0, .50, .86], [5, .55, .62], [11, .44, .44], [17, .55, .30], [23, .49, .14], [32, .40, .36], [40, .50, .86]];
+      function size() { var w = Math.round(Math.min(place.offsetWidth * Math.min(devicePixelRatio, 2), innerWidth < 700 ? 1100 : 1600) * shrink); if (canvas.width !== w) { canvas.width = w; canvas.height = Math.round(w * .625); drawn = ""; } }
+      function walk(t) { t %= 40; for (var i = 1; i < path.length; i++) if (t <= path[i][0]) { var a = path[i - 1], b = path[i], k = (t - a[0]) / (b[0] - a[0]); k = k * k * (3 - 2 * k); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } }
+      function frame(now) {
+        if (pile.lost) return; requestAnimationFrame(frame);
+        if (now - last < every || document.hidden || place.classList.contains("away") || works.some(function (w) { return w.open; })) return;
+        var dt = Math.min(.2, (now - last) / 1000), late = now - last > every + 55; last = now;
+        // several late frames in a row: a little softer once, then fewer frames; the rock stays sharp, the fog moves slower
+        slow = late ? slow + 1 : Math.max(0, slow - .25); if (slow > 8) { slow = 0; if (shrink === 1) shrink = .75; else every = Math.min(every * 2, 320); }
+        size(); var hand = place.classList.contains("hand"), to = hand ? [parseFloat(place.style.getPropertyValue("--x")) / 100, parseFloat(place.style.getPropertyValue("--y")) / 100] : calm ? [.5, .4] : walk((now - t0) / 1000), k = calm ? 1 : 1 - Math.exp(-dt * (hand ? 6 : 2.5));
+        x += (to[0] - x) * k; y += (to[1] - y) * k; pile.at(x, y);
+        var here = keeper.classList.contains("there"); there = here ? Math.min(1, there + (calm ? 1 : dt / 5)) : Math.max(0, there - dt * 6); pile.there = there;
+        if (here) pile.kp = [keeper.offsetLeft / place.offsetWidth, keeper.offsetTop / place.offsetHeight];
+        var d = new Date(); pile.hour(d.getHours() + d.getMinutes() / 60);
+        var key = calm ? [x, y, there, canvas.width].join() : ""; if (calm && key === drawn) return; drawn = key;
+        pile.draw(calm ? 10 : 10 + (now - t0) / 1000);
+      }
+      pile.ready.then(function () { requestAnimationFrame(function (n) { last = n - 50; frame(n); canvas.classList.add("lit"); }); }, function () { canvas.remove(); });
+    })();
     // going down: what is far moves slowly, what is near moves fast; a ledge comes clear when you reach it
     var fell = document.querySelector(".fell"), rocks = [].slice.call(fell.querySelectorAll(".rock")), asked = false;
     function down() { asked = false; var y = -fell.getBoundingClientRect().top; rocks.forEach(function (r) { r.style.transform = "translate3d(0," + Math.round(y * r.dataset.speed) + "px,0)"; }); }
@@ -214,7 +246,6 @@
     var ledges = [].slice.call(fell.querySelectorAll("a"));
     if (window.IntersectionObserver) { fell.querySelector(".ledges").classList.add("fogged"); var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("near-by", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" }); ledges.forEach(function (a) { eye.observe(a); }); }
     // a stone opens its work here, on the page; each has its own address (/#kettle); the arrow keys go from stone to stone
-    var works = [].slice.call(document.querySelectorAll(".work"));
     function open(id) {
       var w = works.filter(function (x) { return x.id === id; })[0]; if (!w) return;
       works.forEach(function (x) { if (x.open && x !== w) x.close(); });
