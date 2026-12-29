@@ -84,7 +84,7 @@
   .shut { background: none; border: 0; padding: 10px 24px; cursor: pointer; }
   .shut:hover { color: var(--light); }
   /* the hill under the pile: a far cliff, fog, the near cliff, fog, then rock beside you, each at its own speed. One ledge per work, the oldest at the foot. */
-  .fell { position: relative; margin-top: -24vh; padding: 62vh 0 26vh; overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); }
+  .fell { pointer-events: none; position: relative; margin-top: -24vh; padding: 62vh 0 26vh; overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); }
   .fell .rock { position: absolute; left: 50%; top: 0; --w: max(150vw, 190vh); width: var(--w); height: 118%; margin-left: calc(var(--w) / -2); pointer-events: none; background: 50% 0 / 100% auto no-repeat; will-change: transform; }
   .fell .far { background-image: url(/cairn/fell-far.webp); background-size: 100% 100%; top: 34vh; --w: max(230vw, 260vh); }
   .fell .mid { background-image: url(/cairn/fell-mid.webp); background-size: 100% 100%; top: calc(-15% + 21vh); height: 133%; }
@@ -267,7 +267,8 @@
         if (Math.abs(d[0]) + Math.abs(d[1]) > .003 && !calm) ask(); else was = 0;
       }
       cliff.ready.then(function () { canvas.classList.add("lit"); ask(); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); document.addEventListener("visibilitychange", ask);
-        fell.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; var c = canvas.getBoundingClientRect(); hand = [(e.clientX - c.left) / c.width, (e.clientY - c.top) / c.height]; until = performance.now() + 5000; ask(); setTimeout(ask, 5100); }, { passive: true });
+        // heard on the window: the hill lies over the foot of the pile, and must never take a press meant for a stone
+        addEventListener("pointermove", function (e) { if (e.pointerType === "touch" || e.clientY < fell.getBoundingClientRect().top) return; var c = canvas.getBoundingClientRect(); hand = [(e.clientX - c.left) / c.width, (e.clientY - c.top) / c.height]; until = performance.now() + 5000; ask(); setTimeout(ask, 5100); }, { passive: true });
         fell.addEventListener("transitionend", ask); setInterval(ask, 60000); }, function () { canvas.parentNode.remove(); });
     }
     if (window.IntersectionObserver) { var way = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { way.disconnect(); face(); } }, { rootMargin: "-10% 0px 0px 0px" }); way.observe(fell.querySelector(".ledges")); } else face();
