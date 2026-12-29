@@ -65,3 +65,39 @@ function cairnPile(canvas, src, keeperSrc) {
   o.hour = function (h) { var a = ((h + 6) % 12) / 12 * Math.PI; o.moon = [Math.cos(a), .38 + .45 * Math.sin(a), -.5]; };
   return o;
 }
+
+// The cliff under the pile, by the lamp you carry down (its shape: fell.webp, from scripts/cairn-fell.py). The canvas is as big as the
+// window and stays in it; `box` is where the cliff lies in it now, in parts of the window: left, top, width, height.
+function cairnFell(canvas, src) {
+  var gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" }); if (!gl) return null;
+  var fs = `precision highp float; uniform sampler2D R; uniform vec4 box; uniform vec3 lamp, moon; uniform float t; varying vec2 p;
+  // the hill is longer than the shape: under its foot the rock goes on, turned round, then upright again. Where two pieces meet there is a
+  // deep gap under a ledge, as between any two beds, so the turn is never seen.
+  float turn(float y) { return mod(y - 1., 1.1); }
+  bool round(float y) { return y > 1. && turn(y) < .55; }
+  vec2 way(vec2 q) { float a = turn(q.y); return q.y <= 1. ? q : a < .55 ? vec2(1. - q.x, 1. - a) : vec2(q.x, a - .1); }
+  float gap(vec2 q) { float a = turn(q.y), w = sin(q.x * 9. + 1.) * .006 + sin(q.x * 31.) * .003 + sin(q.x * 83. + 2.) * .0015; if (q.y < .9) return 1.; float d = min(abs(q.y - 1. - w), q.y > 1. ? min(abs(a - .55 - w), abs(a - 1.1 - w)) : 9.); return smoothstep(.005, .013, d) * (.35 + .65 * smoothstep(.01, .05, d)); }
+  float pan(float k, vec2 q) { q = clamp(way(q), vec2(.002), vec2(.998)); return texture2D(R, vec2((q.x + mod(k, 3.)) / 3., (q.y + floor(k / 3.)) / 2.)).r; }
+  float high(vec2 q) { return (pan(3., q) - .5) / 1.6; }
+  float grain(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+  float reach(vec3 P, vec3 to, float far, float j) { float s = 1.; for (int i = 0; i < 18; i++) { float k = (float(i) + j) / 18.; k = k * k * far + .003; vec3 Q = P + to * k; if (Q.z > .3) break; s = min(s, 1. - smoothstep(.002, .016, high(vec2(Q.x, Q.y / 1.625)) - Q.z)); } return s; }
+  void main() {
+    vec2 q = (p - box.xy) / box.zw; if (q.x < 0. || q.x > 1. || q.y < 0.) { gl_FragColor = vec4(0.); return; }
+    float cover = pan(4., q); if (cover < .01) { gl_FragColor = vec4(0.); return; }
+    vec3 N = vec3(vec2(pan(0., q), pan(1., q)) * 2. - 1., 0.); if (round(q.y)) N.x = -N.x; else N.y = -N.y; N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy))); N = normalize(N); // y goes down, as on the page
+    vec3 P = vec3(q.x, q.y * 1.625, high(q)), L = lamp - P; float r = length(L), j = grain(gl_FragCoord.xy + fract(t) * 7.); L /= r;
+    float lam = max(0., dot(N, L)), c = 0.; if (lam > 0.) c += lam * .034 / (.016 + r * r * 1.5 + r * r * r * 5.) * reach(P, L, min(r, .4), j);
+    float m = max(0., dot(N, moon)); if (m > 0.) c += m * .055 * reach(P, moon, .3, j);
+    float a = pan(2., q); c = (c + .006) * a * a * 2.1 * gap(q); c = pow(1. - exp(-c * 1.65), 1. / 1.75) + (grain(gl_FragCoord.xy * 1.7) - .5) * .012 + .014; gl_FragColor = vec4(vec3(c) * cover, cover);
+  }`;
+  function sh(k, s) { var o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+  var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a; varying vec2 p; void main() { p = vec2(a.x, 1. - a.y); gl_Position = vec4(a * 2. - 1., 0., 1.); }")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  function at(n) { return gl.getUniformLocation(pr, n); }
+  var o = { box: [0, 0, 1, 1], lamp: [.5, .5], moon: [.6, .6, -.5] }; canvas.addEventListener("webglcontextlost", function () { o.lost = true; canvas.remove(); });
+  o.draw = function (t) { // the lamp comes in window parts too, and hangs a little in front of the rock
+    gl.viewport(0, 0, canvas.width, canvas.height); var b = o.box, m = o.moon, l = Math.hypot(m[0], m[1], .55); gl.uniform4fv(at("box"), b); gl.uniform3f(at("lamp"), (o.lamp[0] - b[0]) / b[2], (o.lamp[1] - b[1]) / b[3] * 1.625, .17); gl.uniform3f(at("moon"), m[0] / l, -m[1] / l, .55 / l); gl.uniform1f(at("t"), t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  o.ready = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); }); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, i); ok(o); }; i.onerror = no; i.src = src; });
+  return o;
+}
