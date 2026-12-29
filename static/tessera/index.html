@@ -41,7 +41,10 @@
   #works :focus-visible, footer a:focus-visible, dialog button:focus-visible { outline: 2px solid #f0c674; outline-offset: 3px; }
   body:not(.lit) #stage { height: auto; position: static; } body:not(.lit) #room { height: auto; padding: 90px 22px 30px; text-align: center; } body:not(.lit) #works li { margin: 14px 0; font-size: 1.1rem; } body:not(.lit) #kept { margin: 0 auto; }
   #name { position: absolute; left: 0; right: 0; bottom: 9%; padding: 0 20px; text-align: center; pointer-events: none; transition: opacity .5s; text-shadow: 0 0 12px #060708, 0 0 4px #060708; }
-  #name p { margin: 0 auto; color: #cdbb9c; font-size: 14px; text-wrap: balance; } #name .in { margin-top: 14px; color: #a39679; font-size: 13px; } body:not(.lit) #name { position: static; } body:not(.lit) .in { display: none; }
+  /* a little of the fog lies on the floor under the words: on a phone they stand right on the gold and couldn't be read */
+  .lit #name::before { content: ""; position: absolute; z-index: -1; inset: -34px 0 -38px; background: radial-gradient(closest-side, rgba(6, 7, 8, .86), rgba(6, 7, 8, .74) 45%, rgba(6, 7, 8, .36) 75%, transparent); }
+  #name { isolation: isolate; }
+  #name p { margin: 0 auto; color: #cdbb9c; font-size: 14px; text-wrap: balance; } #name .in { margin-top: 14px; color: #d6c8a8; } body:not(.lit) #name { position: static; } body:not(.lit) .in { display: none; }
   footer { padding: 26px 22px calc(30px + env(safe-area-inset-bottom)); text-align: center; }
   h1 { font-size: 1.25rem; font-weight: 400; color: #ecd9b0; margin: 0 0 2px; }
   footer p { margin: 0 auto; max-width: 62em; font-size: 13px; line-height: 1.6; color: #a39679; text-wrap: balance; }
