@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Tessera's page. A temple found in the fog, and you walk through it: six walls of mosaic, one behind the other, each with a door,
      and over each door a ring that holds one work. The last ring is empty, kept for the next one.
-     There is no picture of it. The script below lays every piece, about twenty thousand of them, each cut and tilted a little
+     There is no picture of it. The script below lays every piece, about thirty thousand of them, each cut and tilted a little
      differently, along the curves of the doors, the way a mosaicist would. The browser draws them as real pieces in a real space; the lamp is wherever
      the hand is, and the fog hangs in sheets between the walls. Scrolling is walking.
      Without WebGL the works are a plain list.
@@ -159,7 +159,7 @@
     (x, y) => { const g = .26, i = Math.floor((x + .65) / g), j = Math.floor((y + .65) / g); return i < 0 || j < 0 || i > 4 || j > 4 || (i === 3 && j === 3) ? INK : i === 1 && j === 1 ? GOLD : SEA; },
     (x, y) => { const r = Math.hypot(x, y), lid = Math.hypot(x, Math.abs(y) + .45); return r < .24 ? INK : r < .42 ? GOLD : lid < 1.0 ? BONE : INK; },
     () => null];
-  // a piece: where, its two sides, which way it faces, what it is made of. Six numbers short of a stone.
+  // a piece: where, its two sides, which way it faces, what it is made of.
   const parts = [];
   const piece = (out, c, ax, ay, n, size, col, loose, kind) => {
     const L = Math.hypot(n[0], n[1], n[2]), nn = [n[0] / L, n[1] / L, n[2] / L], s = rnd();
