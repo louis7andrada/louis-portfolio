@@ -13,6 +13,11 @@
         <a href="{{ partial "face-url.html" "ny" }}" class="ns ns-5" aria-label="{{ site.Params.names.ny }}" title="{{ site.Params.names.ny }}"><span class="face-morph"><span class="face-name">N<span class="ink i4">y</span></span><span class="face-discipline" aria-hidden="true">Production</span></span></a>
         <a href="{{ partial "face-url.html" "luis" }}" class="ns ns-6" aria-label="{{ site.Params.names.luis }}" title="{{ site.Params.names.luis }}"><span class="face-morph"><span class="face-name">Lu<span class="ink i3">i</span><span class="ink i4">s</span></span><span class="face-discipline" aria-hidden="true">Career</span></span></a>
         <a href="{{ partial "face-url.html" "azrael" }}" class="ns">Azrael</a>
+        {{- /* the members' own pages, in the same list (params.agents) */}}
+        {{- $live := and site.Params.face_domain (eq (urls.Parse site.BaseURL).Host site.Params.face_domain) }}
+        {{- range $k, $page := site.Params.agents }}
+        <a href="{{ if $live }}https://{{ $k }}.{{ site.Params.face_domain }}/{{ else }}{{ $page }}{{ end }}" class="ns">{{ title $k }}</a>
+        {{- end }}
       </div>
     </div>
   </div>
@@ -30,6 +35,10 @@
   html.dark .names-home :is(.ns, .ns-surname) { color: #ececec !important; }
   html.dark .names-home :is(.ns, .ns-surname):is(:hover, :focus-visible) { color: #fff !important; }
   .names-home .ns { padding: .35rem .5rem; }
+  /* twelve names: closer together and higher up, so all of them are on a phone's first screen */
+  .names-home { padding-top: 13vh; padding-top: 13svh; }
+  .names-home .ns-names { gap: 0; margin-top: 0; }
+  @media (max-height: 800px) { .names-home { padding-top: 76px; } .names-home .ns { padding-block: .22rem; } }
   .names-home .ns-shine, .names-home a:hover { text-shadow: 0 0 .65em currentColor; }
 </style>
 <script>

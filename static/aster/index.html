@@ -20,10 +20,15 @@ dialog img{display:block;max-width:100%;max-height:67svh;margin:auto}
 h2{font:inherit;margin:12px 0 2px}
 p{margin:0 auto 15px;max-width:35em}small{font-size:12px;color:#aaa49f}
 #silt p{width:fit-content;text-align:left;line-height:2.1;margin:9vh auto}
-#maker{position:absolute;right:12px;top:8px;font-size:12px}
+#maker{position:absolute;right:12px;top:44px;font-size:12px}
 @media(max-aspect-ratio:1/1){.land{height:81%;top:4%;object-fit:cover;object-position:45% center}footer{padding-bottom:6svh}nav{font-size:12px}nav button{padding:14px 7px}}
 @media(max-height:490px){.land{height:78%}footer{padding:0}nav button{padding-block:5px}}
+  /* the way through the house: home, and each of us; the same row on all four pages */
+  .house { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(2px, 1.6vw, 22px); padding: 6px 4px 18px; font-size: 12px; line-height: 1.6; pointer-events: none; background: linear-gradient(rgba(4, 4, 4, .82), rgba(4, 4, 4, .6) 60%, transparent); }
+  .house a { pointer-events: auto; padding: 11px 6px; color: #d8d8d8; opacity: .8; text-decoration: none; }
+  .house a:hover, .house a:focus-visible, .house [aria-current] { opacity: 1; text-shadow: 0 0 9px currentColor; }
 </style></head><body>
+<nav class="house" aria-label="Andrada and the artists"><a href="https://andrada.one/">Andrada</a><a href="https://aster.andrada.one/" aria-current="page">Aster</a><a href="https://cairn.andrada.one/">Cairn</a><a href="https://ilo.andrada.one/">Ilo</a><a href="https://tessera.andrada.one/">Tessera</a></nav>
 <main>
 <img class="land" src="/aster/wind.webp" alt="Reeds bending over black water, their pale tips catching the last light.">
 <button id="maker" data-open="about">about</button>

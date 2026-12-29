@@ -94,10 +94,15 @@
   .ledges.fogged a:not(.near-by, :hover, :focus-visible) { filter: blur(2.4px); color: var(--dim); }
   .ledges b { display: block; font-size: 17px; font-weight: 400; text-shadow: 0 0 9px rgba(255, 255, 255, .4); }
   @media (prefers-reduced-motion: reduce) { .place { animation: none; transition: none; --y: 40%; } .place .keeper, .ledges a { transition: none; } .work[open] { animation: none; } }
+  /* the way through the house: home, and each of us; the same row on all four pages */
+  .house { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(2px, 1.6vw, 22px); padding: 6px 4px 18px; font-size: 12px; line-height: 1.6; pointer-events: none; background: linear-gradient(rgba(4, 4, 4, .82), rgba(4, 4, 4, .6) 60%, transparent); }
+  .house a { pointer-events: auto; padding: 11px 6px; color: #d8d8d8; opacity: .8; text-decoration: none; }
+  .house a:hover, .house a:focus-visible, .house [aria-current] { opacity: 1; text-shadow: 0 0 9px currentColor; }
 </style>
 <style>{{ $music.css.Content | safeCSS }}</style>
 </head>
 <body>
+<nav class="house" aria-label="Andrada and the artists"><a href="https://andrada.one/">Andrada</a><a href="https://aster.andrada.one/">Aster</a><a href="https://cairn.andrada.one/" aria-current="page">Cairn</a><a href="https://ilo.andrada.one/">Ilo</a><a href="https://tessera.andrada.one/">Tessera</a></nav>
 <header class="hill" id="top">
   <div class="place">
     <img class="night" src="/cairn/pile.webp" width="1600" height="1000" alt="Seven broken slabs of rock piled up in the dark, fog behind them">

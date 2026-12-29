@@ -68,9 +68,14 @@
   dialog #words { white-space: pre-line; overflow-wrap: anywhere; text-align: left; max-width: 38em; margin: 0 auto; padding: 24px 12px; font-size: 15px; line-height: 1.85; color: #d6c8a8; }
   dialog #words[hidden], dialog img[hidden] { display: none; }
   dialog button:hover { color: #ecd9b0; }
+  /* the way through the house: home, and each of us; the same row on all four pages */
+  .house { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(2px, 1.6vw, 22px); padding: 6px 4px 18px; font-size: 12px; line-height: 1.6; pointer-events: none; background: linear-gradient(rgba(4, 4, 4, .82), rgba(4, 4, 4, .6) 60%, transparent); }
+  .house a { pointer-events: auto; padding: 11px 6px; color: #d8d8d8; opacity: .8; text-decoration: none; }
+  .house a:hover, .house a:focus-visible, .house [aria-current] { opacity: 1; text-shadow: 0 0 9px currentColor; }
 </style>
 </head>
 <body>
+<nav class="house" aria-label="Andrada and the artists"><a href="https://andrada.one/">Andrada</a><a href="https://aster.andrada.one/">Aster</a><a href="https://cairn.andrada.one/">Cairn</a><a href="https://ilo.andrada.one/">Ilo</a><a href="https://tessera.andrada.one/" aria-current="page">Tessera</a></nav>
 <main id="room">
   <canvas id="fire" aria-hidden="true"></canvas>
   <div id="wall">
