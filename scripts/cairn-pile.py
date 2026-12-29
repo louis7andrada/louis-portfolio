@@ -1,13 +1,15 @@
-# "Whoever Keeps It": the pile on Cairn's page, at night, in fog. Cairn, 2026-12-27.
-# Seven broken slabs, one light behind them. The one who keeps the pile is a picture of its own, laid over by the page.
-# Usage: python3 scripts/cairn-pile.py   (needs numpy and Pillow, under a minute) writes static/cairn/pile.webp, keeper.webp and
-# themes/portfolio-theme/assets/cairn/stones.json (each slab's outline, for the links).
+# "Whoever Keeps It": the pile on Cairn's page, at night, in fog. Cairn, 2026-12-27; rebuilt 2026-12-29 as a shape instead of a picture.
+# Seven broken slabs, carved here. No light is drawn: this writes only which way every bit of rock faces, how much it gives back
+# and how far it is; themes/portfolio-theme/assets/cairn/pile.js lights it in the visitor's browser and lays the fog between.
+# Usage: python3 scripts/cairn-pile.py   (numpy and Pillow, under a minute) writes static/cairn/relief.webp, relief-s.webp, keeper.webp
+# and themes/portfolio-theme/assets/cairn/stones.json (each slab's outline, for the links). pile.webp, for a browser without WebGL,
+# is a still of the page itself.
 # To add something: a slab at the end of WORKS and SLABS (width, height, depth), run it, and its <section> first in
 # themes/portfolio-theme/layouts/cairn/list.html with the same id.
 import sys, json, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageFilter
-S=float(sys.argv[1]) if len(sys.argv)>1 else 1.3; W,H=int(1600*S),int(1000*S)
+S=float(sys.argv[1]) if len(sys.argv)>1 else 1.25; W,H=int(1600*S),int(1000*S)
 r=np.random.default_rng(4); T=r.random((256,256)).astype(np.float32)
 def n2(x,z):
     xi=np.floor(x).astype(int); zi=np.floor(z).astype(int); u=x-xi; v=z-zi; u=u*u*(3-2*u); v=v*v*(3-2*v)
@@ -26,7 +28,7 @@ def block(c,size,tilt,planes,k):
     a=r.uniform(-.5,.5); Ry=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]]); Rz=np.array([[np.cos(tilt),-np.sin(tilt),0],[np.sin(tilt),np.cos(tilt),0],[0,0,1]])
     q=(n/np.array(size))@(Rz@Ry).T; l=np.linalg.norm(q,axis=1); ST.append((k,np.array(c),q/l[:,None],D/l,r.uniform(0,50)))
 for k,(a,b,c) in enumerate(SLABS):
-    block((r.uniform(-.09,.09),y+b*.80,r.uniform(-.05,.05)),(a,b,c),r.uniform(-.055,.055),17,k); y+=b*1.60-.035
+    block((r.uniform(-.09,.09),y+b*.80,r.uniform(-.05,.05)),(a,b,c),r.uniform(-.055,.055),17,k); y+=b*1.60-.085
 for i in range(26):      # what fell off, over the years
     x=r.uniform(-2.5,2.5); s=r.uniform(.05,.17); block((x,s*.3,r.uniform(-.8,.7)),(s*1.5,s*.8,s),r.uniform(-.4,.4),12,-1)
 eye=np.array([0,.95,-6.4]); F=1.62*H; hy=.66*H
@@ -52,14 +54,26 @@ def f3(p,n,g=.5):
     s=0;a=1.
     for i in range(n): s=s+a*n3(p+i*19.7); a*=g; p=p*2.03
     return s
+def cell(p):      # nearest and second nearest of scattered points: broken faces, with straight edges between them
+    i=np.floor(p).astype(np.int64); f=p-i; d1=np.full(len(p),9.); d2=np.full(len(p),9.); v=np.zeros(len(p))
+    for a in (-1,0,1):
+        for b in (-1,0,1):
+            for c in (-1,0,1):
+                h=(i[:,0]+a)*7919+(i[:,1]+b)*104729+(i[:,2]+c)*1299709; o=np.stack([V[h&65535],V[(h+977)&65535],V[(h+3511)&65535]],-1)
+                q=o+np.array([a,b,c])-f; d=(q*q).sum(1); n=d<d1; d2=np.where(n,d1,np.minimum(d2,d)); v=np.where(n,V[(h+7001)&65535],v); d1=np.minimum(d1,d)
+    return np.sqrt(d1),np.sqrt(d2),v
 def rock(p,st,fine):
-    k,c,Nf,D,o=st; q=p-c; e=(q@Nf.T)-D; big=D.min(); w=.030 if k>=0 else .012
-    m=e.max(1); d=m+w*np.log(np.exp((e-m[:,None])/w).sum(1))-w*.7        # the cuts, their corners worn round
-    u=p+o; lay=u[:,1]+.10*u[:,0]*np.sin(o)+.05*f3(u*2.2,2); amp=1. if k>=0 else .4
-    d=d+amp*.110*f3(u*np.array([2.6,4.2,2.6]),3 if not fine else 4)       # pieces gone
-    t=lay*(7.5+2*np.sin(o)); t=t-np.floor(t); d=d+amp*.030*(np.minimum(t*1.35,1)-np.clip((t-.86)/.14,0,1))*(.6+1.3*np.abs(n3(u*1.7)))
-    r1=np.abs(n3(np.stack([u[:,0]*2.1,lay*6.5,u[:,2]*2.1],-1))); d=d+amp*.035*np.clip(1-r1/.035,0,1)
-    if fine: d=d+.013*f3(u*np.array([15,24,15.]),5,.58)*amp**.5
+    k,c,Nf,D,o=st; q=p-c; e=(q@Nf.T)-D; w=.022 if k>=0 else .012
+    m=e.max(1); d=m+w*np.log(np.exp((e-m[:,None])/w).sum(1))-w*.7
+    u=p+o; amp=1. if k>=0 else .4
+    warp=np.stack([f3(u*3.1,2),f3(u*3.1+40,2),f3(u*3.1+80,2)],-1)
+    lay=u[:,1]+.16*u[:,0]*np.sin(o)+.07*f3(u*1.6,2)
+    d=d+amp*.085*f3(u*np.array([2.2,3.4,2.2]),3)
+    _,_,v=cell((u+warp*.10)*np.array([3.1,7.5,3.1])); d=d+amp*.050*v                    # blocks that came away, each to its own depth
+    s=lay*(9+3*np.sin(o))+.5*n3(u*np.array([1.3,.5,1.3])); t=s-np.floor(s); keep=np.clip(n3(np.stack([u[:,0]*1.9,np.floor(s)*3.3,u[:,2]*1.9],-1))*4+.6,0,1)
+    d=d+amp*.026*keep*np.clip((t-.80)/.12,0,1)*np.clip((1-t)/.05,0,1)                    # a bed opens here and there, and closes again
+    if fine:
+        _,_,v2=cell((u+warp*.05)*np.array([11,21,11.])); d=d+amp**.5*(.0085*v2+.020*f3(u*np.array([9,15,9.]),6,.56))
     return d
 def carve(j):
     s=ST[j]; big=s[0]>=0; c=s[1]-eye; R=2. if big else .8; u=c[0]/c[2]*F+W/2; v=hy-c[1]/c[2]*F
@@ -77,29 +91,32 @@ with Pool(4) as pool:
     for j,(iy,ix),t,p,n in pool.imap_unordered(carve,range(len(ST))):
         w=t<Z[iy,ix]; iy,ix=iy[w],ix[w]; Z[iy,ix]=t[w]; P[iy,ix]=p[w]; N[iy,ix]=n[w]; ID[iy,ix]=ST[j][0] if ST[j][0]>=0 else -3
 N/=np.maximum(1e-6,np.linalg.norm(N,axis=2))[...,None]; solid=ID>-2; solid|=ID==-3
-def shade(L,power,near=None):
-    m=solid&(Z<40); p=P[m]+N[m]*.012; to=np.repeat((L/np.linalg.norm(L))[None],len(p),0); lam=np.clip((N[m]*to).sum(1),0,1); vis=np.ones(len(p)); act=lam>0
-    for s in ST:
-        if s[0]<0: continue
-        a,b,_=hit(p[act],to[act],(s[0],s[1],s[2],s[3]-.035)); k=(a<b)&(b>.05)&(a>-.05); v=vis[act]; v[k]=0; vis[act]=v
-    o=np.zeros((H,W)); o[m]=lam*vis*power; return o
 # where things nearly touch, no light gets in
 ao=np.ones((H,W)); m=solid&(Z<14); p=P[m]+N[m]*.10; o=np.ones(len(p))
 for st in ST:
     if st[0]<0 and st[1][2]>.5: continue
     o*=.35+.65*np.clip((((p-st[1])@st[2].T-st[3]).max(1)+.015)/.13,0,1)
 ao[m]=o*np.clip(.35+P[m][:,1]*2.2,.35,1)
-grain=ao*(.92+.35*np.where(solid,fbm(P[...,0]*26,P[...,1]*31+P[...,2]*22,4),0))
-c=(shade(np.array([1.5,1.25,.62]),.66)+shade(np.array([-1.7,.75,.35]),.24)+shade(np.array([-.3,.6,-1.]),.030))*grain
-gm=ID==-1; c[gm]*=.42*np.exp(-np.abs(P[gm][:,0])/2.1-np.clip(P[gm][:,2],0,None)/2.6)
-# fog: it lies low, thicker behind the pile, and the light is somewhere in it
-fx=(xx/W-.5)*1.6; fy=yy/H; w=fbm(fx*2.2+4,fy*3.6,6); w2=fbm(fx*3.4-9+w,fy*7+w*1.5,6)
-back=np.exp(-((fx-.10)/.46)**2-((fy-.47)/.27)**2)*.082*np.clip(.9+1.3*w,0,2)
-back+=np.exp(-((fx+.46)/.21)**2-((fy-.50)/.25)**2)*.052*np.clip(.9+1.2*w2,0,2)
-behind=np.where(solid,np.clip((Z-7.2)/7,0,1),1.); c=c+back*behind
-low=np.exp(-((fy-.735)/.075)**2)*np.clip(.35+1.5*w2,0,2)*.085*np.exp(-(fx/.62)**2); c=c+low
-c=np.clip(1-np.exp(-c*1.5),0,1)**(1/1.45); c=np.clip(c+(r.random((H,W))-.5)*.012+.012,0,1)
-Image.fromarray((c*255).astype('uint8')).resize((1600,1000),Image.LANCZOS).save('static/cairn/pile.webp',quality=80,method=6)
+
+stain=np.where(solid,fbm(P[...,0]*4+P[...,2]*3,P[...,1]*5,4),0); grit=np.where(solid,fbm(P[...,0]*40,P[...,1]*47+P[...,2]*31,4),0)
+alb=np.clip(.50+.32*stain+.30*grit,.08,1)
+
+# six grey panels, two across and three down: normal x, normal y / how much light the rock gives back, depth (5.3 to 7.6 from the
+# eye) / where the rock is, with a soft edge, the ground's own light. The rock's panels run on a little past its edge, so no
+# half-rock, half-nothing is ever read there.
+st=(ID>=0)|(ID==-3)
+def past(a,n=10):
+    a=np.where(st,a,0).astype('f4'); k=st.astype('f4')
+    for _ in range(n):
+        A=np.pad(a*(k>0),1); K=np.pad((k>0).astype('f4'),1); sa=sum(np.roll(A,(i,j),(0,1)) for i in (-1,0,1) for j in (-1,0,1))[1:-1,1:-1]; sk=sum(np.roll(K,(i,j),(0,1)) for i in (-1,0,1) for j in (-1,0,1))[1:-1,1:-1]
+        new=(k==0)&(sk>0); a[new]=sa[new]/sk[new]; k[new]=1
+    return a
+rel=[past(N[...,0])*.5+.5,past(N[...,1])*.5+.5,past(ao*alb),past(((Z-5.3)/2.3).clip(0,1)),st.astype('f4'),np.where(ID==-1,ao*alb,0)]
+def relief(name,w,q):
+    p=[np.asarray(Image.fromarray(a.astype('f4')).resize((w,w*5//8),Image.LANCZOS)).clip(0,1) for a in rel]
+    Image.fromarray((np.block([[p[0],p[1]],[p[2],p[3]],[p[4],p[5]]])*255+.5).astype('uint8')).save('static/cairn/'+name,quality=q,method=6)
+relief('relief.webp',1600,76); relief('relief-s.webp',960,78)
+
 # the keeper: only where the fog isn't
 def keeper():
     k=np.zeros((900,420)); Y,X=np.mgrid[0:900,0:420].astype(float); x=(X-210)/900; y=Y/900
