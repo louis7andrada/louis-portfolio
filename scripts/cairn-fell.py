@@ -1,0 +1,55 @@
+# "The Fell": the hill under the pile on Cairn's page, in layers.
+# Each layer is a cliff seen from the front: a height for every point, ledges where the rock splits, light from the upper right.
+# Usage: python3 the-fell.py outdir [scale, 2: drawn twice as large, then made smaller]   writes fell-far.webp, fell-mid.webp, fell-near.webp (with alpha) and fog.webp
+import sys, numpy as np
+from multiprocessing import Pool
+from PIL import Image, ImageFilter
+O=sys.argv[1]; S=float(sys.argv[2]) if len(sys.argv)>2 else 2.; W,H=int(1600*S),int(2600*S)
+T=np.random.default_rng(12).random((512,512)).astype(np.float32)
+def n2(x,y):
+    xi=np.floor(x).astype(int); yi=np.floor(y).astype(int); u=x-xi; v=y-yi; u=u*u*u*(u*(u*6-15)+10); v=v*v*v*(v*(v*6-15)+10)
+    a=T[yi&511,xi&511]; b=T[yi&511,(xi+1)&511]; c=T[(yi+1)&511,xi&511]; d=T[(yi+1)&511,(xi+1)&511]
+    return (a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v-.5
+def fbm(x,y,n,ridged=False):
+    s=0; a=1.
+    for i in range(n):
+        k=n2(x+19.1*i,y-7.7*i); s=s+a*((.25-np.abs(k))*2 if ridged else k); a*=.52; x=x*2.05; y=y*2.05
+    return s
+# name, seed offset, top of the slope, half width at the top and its growth, ledge size, light, haze
+LAYERS={"far":(40,.02,.10,.42,3.2,.16,.055),"mid":(7,.22,.27,.62,4.6,.62,.0),"near":(90,.60,-.55,.0,3.0,.34,.0)}
+# how dark each lies on the page: in the picture, because a CSS filter on a layer this big makes scrolling heavy
+DARK={"far":.42,"mid":.62,"near":.55}
+def layer(name):
+    o,top,w0,grow,led,power,haze=LAYERS[name]
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); x=(xx-W/2)/W; y=yy/W; h=H/W
+    warp=fbm(x*2+o,y*2,4); tilt=y+.16*x*np.sin(o)+.10*warp                          # the beds of the rock lean a little
+    big=fbm(x*2.6+o,y*2.1,6,True); t=tilt*led; bed=np.floor(t); f=t-bed
+    out=n2(bed*7.3+o,x*2.2+bed*3.1)                                                 # how far each bed stands out
+    t2=tilt*led*4.3+.5*out; b2=np.floor(t2); f2=t2-b2; out2=n2(b2*5.1+o,x*6+b2*1.7)
+    cx=x+.09*fbm(x*3+o,y*5,4); col=np.abs(n2(cx*6+bed*4.7+o,y*2.6+bed)); crack=np.clip(1-col/.018,0,1)*np.clip(n2(x*3+o,y*4+bed)*7,0,1)               # upright cracks, bed by bed
+    z=.17*big+.16*out*(1-np.clip((f-.88)/.12,0,1))+.045*out2*(1-np.clip((f2-.8)/.2,0,1))-.022*crack+.020*fbm(x*30+o,y*42,5)
+    gy,gx=np.gradient(z,1./W); n=np.stack([-gx,gy,np.full_like(z,1.)],-1); n/=np.linalg.norm(n,axis=2)[...,None]
+    L=np.array([.72,.60,.35]); L/=np.linalg.norm(L); c=np.clip((n*L).sum(2),0,1)*power+np.clip(-n[...,0]*.8+.1,0,1)*power*.10
+    k=max(2,int(.006*W)); sh=np.ones_like(z)                                         # what stands out keeps the light off what is under it
+    for i in range(1,15):
+        d=i*k; q=np.full_like(z,-9); q[d:,:-d]=z[:-d,d:]; sh=np.minimum(sh,np.clip(1-(q-z-d/W*.62)*42,0,1))
+    c=c*(.10+.90*sh)*(.85+.5*fbm(x*50,y*60+o,3))*np.clip(.55+1.5*fbm(x*1.7+o+3,y*1.5,3),.10,1.1)
+    d=np.clip(y-top,0,None); step=np.floor(d*5.5+.5*n2(d*3+o,x*0+np.sign(x)*4)); fr=d*5.5-step; edge=w0+grow*(np.where(x>0,1.25,.95))*(step+np.clip(fr*2.6-1.3,0,1))/5.5+.13*fbm(y*4.1+o,x*0+np.sign(x)*3+5,7)+.09*out
+    if name=="near":                                                                 # boulders and a shoulder of rock, close by, to one side then the other
+        side=np.sin(y*4.4+1.2); inside=np.where(np.sign(side)==np.sign(x),np.abs(x)-(.56-.22*np.abs(side)+.12*fbm(y*4+o,x*2,5)),-1)
+    else: inside=np.where(y>top,edge-np.abs(x),-1)
+    a=np.clip(inside*W/2.2/S,0,1)
+    if name!="near": a*=np.clip((y-top)/.05,0,1)
+    c=c*np.clip(.35+inside*7,.35,1)*np.exp(-np.clip(np.abs(x)-.20,0,None)*(1.7 if name=="mid" else .6))+haze
+    c=np.clip(1-np.exp(-c*1.6),0,1)**(1/1.35)
+    im=Image.fromarray(np.dstack([np.repeat((c*255*DARK[name])[...,None],3,2),a*255]).astype('uint8'))
+    im=im.resize((1600,2600),Image.LANCZOS)                                          # drawn larger, so the edges of the beds are smooth
+    if name=="far": im=im.filter(ImageFilter.GaussianBlur(1.2))
+    im.save(f'{O}/fell-{name}.webp',quality=78,method=4); return name
+def fog():
+    h,w=900,1600; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); x=xx/w*5; y=yy/h*3; q=fbm(x,y,5); r=fbm(x+2*q,y*1.6+q,6)
+    a=np.clip(.32+1.1*r,0,1)*np.exp(-((yy/h-.5)/.20)**2)*np.clip(np.minimum(xx,w-xx)/260,0,1)
+    Image.fromarray(np.dstack([np.full((h,w,3),96,'uint8'),(a*150).astype('uint8')])).save(f'{O}/fog.webp',quality=60,method=4)
+if __name__=="__main__":
+    fog()
+    with Pool(2) as p: print(p.map(layer,LAYERS))
