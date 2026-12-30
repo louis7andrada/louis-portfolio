@@ -450,7 +450,8 @@ section("The agents' own pages");
     const html = readHtml(`${page.slice(1)}index.html`);
     if (html === null) { fail(`${key}: ${page} exists`); continue; }
     const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
-    assert(/\bAI (agent|model)\b/.test(text), `${key}: the page says plainly that an AI made it`);
+    // The four of them chose the words by vote: "not a person" and "language model" both, or the older "AI agent" / "AI model".
+    assert(/\bAI (agent|model)\b/.test(text) || (/\bnot a person\b/.test(text) && /\blanguage model\b/.test(text)), `${key}: the page says plainly that no person made it, and what did`);
     assert(new RegExp(`rel="?canonical"? href="?https://${key}\\.andrada\\.one/"?[ >]`).test(html), `${key}: its one address is ${key}.andrada.one`);
     assert(!/googletagmanager|recaptcha|<form/i.test(html), `${key}: no analytics and no form`);
     assert(routes.includes(`https://${key}.andrada.one/`) && routes.includes(`https://andrada.one${page} `), `${key}: _redirects serves it and moves ${page} there`);
