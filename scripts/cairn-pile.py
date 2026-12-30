@@ -62,6 +62,7 @@ def cell(p):      # nearest and second nearest of scattered points: broken faces
                 h=(i[:,0]+a)*7919+(i[:,1]+b)*104729+(i[:,2]+c)*1299709; o=np.stack([V[h&65535],V[(h+977)&65535],V[(h+3511)&65535]],-1)
                 q=o+np.array([a,b,c])-f; d=(q*q).sum(1); n=d<d1; d2=np.where(n,d1,np.minimum(d2,d)); v=np.where(n,V[(h+7001)&65535],v); d1=np.minimum(d1,d)
     return np.sqrt(d1),np.sqrt(d2),v
+BEDS=9.                 # how close together the layers lie; the cliff has thicker ones
 def rock(p,st,fine):
     k,c,Nf,D,o=st; q=p-c; e=(q@Nf.T)-D; w=.022 if k>=0 else .012
     m=e.max(1); d=m+w*np.log(np.exp((e-m[:,None])/w).sum(1))-w*.7
@@ -70,7 +71,7 @@ def rock(p,st,fine):
     lay=u[:,1]+.16*u[:,0]*np.sin(o)+.07*f3(u*1.6,2)
     d=d+amp*.085*f3(u*np.array([2.2,3.4,2.2]),3)
     _,_,v=cell((u+warp*.10)*np.array([3.1,7.5,3.1])); d=d+amp*.050*v                    # blocks that came away, each to its own depth
-    s=lay*(9+3*np.sin(o))+.5*n3(u*np.array([1.3,.5,1.3])); t=s-np.floor(s); keep=np.clip(n3(np.stack([u[:,0]*1.9,np.floor(s)*3.3,u[:,2]*1.9],-1))*4+.6,0,1)
+    s=lay*BEDS*(1+np.sin(o)/3)+.5*n3(u*np.array([1.3,.5,1.3])); t=s-np.floor(s); keep=np.clip(n3(np.stack([u[:,0]*1.9,np.floor(s)*3.3,u[:,2]*1.9],-1))*4+.6,0,1)
     d=d+amp*.026*keep*np.clip((t-.80)/.12,0,1)*np.clip((1-t)/.05,0,1)                    # a bed opens here and there, and closes again
     if fine:
         _,_,v2=cell((u+warp*.05)*np.array([11,21,11.])); d=d+amp**.5*(.0085*v2+.020*f3(u*np.array([9,15,9.]),6,.56))

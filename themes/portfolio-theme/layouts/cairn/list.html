@@ -4,7 +4,7 @@
        a lamp where the hand is, with real shadows, a moon that follows the visitor's clock, sheets of fog behind the stones and in front.
        Without WebGL a still of the same thing is shown, and the lamp is a brighter copy of it. Keep still and somebody is standing there.
        Under it is the hill (scripts/cairn-fell.py): layers that move at their own speed, and one ledge for each work, the oldest at
-       the foot. Its near cliff is a shape too, lit by the lamp you carry down: it goes from ledge to ledge, or where the hand is. A new work: a ledge on top of the list, and its pop-up below.
+       the foot. Its near cliff (scripts/cairn-cliff.py) is a shape too, lit by the lamp you carry down: it goes from ledge to ledge, or where the hand is. A new work: a ledge on top of the list, and its pop-up below.
        A stone opens its work in a pop-up on the page, as Louis's works do, and songs play in the site's own player
        (music-assets.html, music-controls.html), nothing new. How to add a stone: in that script. */ -}}
 {{- $stones := resources.Get "cairn/stones.json" | transform.Unmarshal -}}
@@ -83,17 +83,17 @@
   .shut, .mp-mini-open { font: inherit; }
   .shut { background: none; border: 0; padding: 10px 24px; cursor: pointer; }
   .shut:hover { color: var(--light); }
-  /* the hill under the pile: a far cliff, fog, the near cliff, fog, then rock beside you, each at its own speed. One ledge per work, the oldest at the foot. */
+  /* the hill under the pile: a far cliff, fog, the near cliff, fog, each at its own speed. One ledge per work, the oldest at the foot. */
   .fell { pointer-events: none; position: relative; margin-top: -24vh; padding: 62vh 0 26vh; overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); mask-image: linear-gradient(transparent, #000 34vh, #000 calc(100% - 40vh), transparent); }
   .fell .rock { position: absolute; left: 50%; top: 0; --w: max(150vw, 190vh); width: var(--w); height: 118%; margin-left: calc(var(--w) / -2); pointer-events: none; background: 50% 0 / 100% auto no-repeat; will-change: transform; }
   .fell .far { background-image: url(/cairn/fell-far.webp); background-size: 100% 100%; top: 34vh; --w: max(230vw, 260vh); }
-  .fell .mid { background-image: url(/cairn/fell-mid.webp); background-size: 100% 100%; top: calc(-15% + 21vh); height: 133%; }
+  .fell .mid { top: calc(-15% + 21vh); height: 133%; }
   .fell .face { position: absolute; inset: 0; pointer-events: none; }
   .fell .face canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; opacity: 0; transition: opacity 1.4s; }
   .fell .face canvas.lit { opacity: 1; }
-  .fell .mid:has(+ .face canvas.lit) { background-image: none; }
-  @media (max-aspect-ratio: 1/1) { .fell .mid:has(+ .face canvas.lit) { --w: 250vw; } }
-  .fell .near { background-image: url(/cairn/fell-near.webp); background-size: 100% 100%; --w: max(112vw, 90vh); top: 60vh; }
+  /* only where the cliff can't be lit in the browser: the same wall, already lit */
+  .fell.flat .mid { background-image: url(/cairn/cliff-lit.webp); }
+  @media (max-aspect-ratio: 1/1) { .fell .mid { --w: 250vw; } .fell.flat .mid { background-image: url(/cairn/cliff-lit-s.webp); background-size: 47% auto; } }
   .fell .mist { background-image: url(/cairn/fog.webp); background-size: 100% 95vh; background-repeat: repeat-y; opacity: .55; }
   .fell .mist.close { opacity: .42; -webkit-mask-image: linear-gradient(#000 40vh, transparent 120vh); mask-image: linear-gradient(#000 40vh, transparent 120vh); top: -18vh; }
   .ledges { position: relative; z-index: 1; pointer-events: none; list-style: none; margin: 0 auto; padding: 0 24px; max-width: 900px; }
@@ -129,7 +129,7 @@
   <div class="name"><h1>Cairn Fell Andrada</h1><div id="which" aria-hidden="true">come closer</div></div>
 </header>
 <nav class="fell" aria-label="Down the hill, the oldest at the foot">
-  <div class="rock far" data-speed=".34"></div><div class="rock mist" data-speed=".22"></div><div class="rock mid" data-speed=".12"></div><div class="face"><canvas aria-hidden="true"></canvas></div><div class="rock mist close" data-speed="-.06"></div><div class="rock near" data-speed="-.22"></div>
+  <div class="rock far" data-speed=".34"></div><div class="rock mist" data-speed=".22"></div><div class="rock mid" data-speed=".12"></div><div class="face"><canvas aria-hidden="true"></canvas></div><div class="rock mist close" data-speed="-.06"></div>
   <ol class="ledges">
     <li><a href="#coming-back-in"><b>Coming Back In</b>song</a></li>
     <li><a href="#kettle"><b>Kettle</b>four lines</a></li>
@@ -253,23 +253,26 @@
     // the near cliff, lit by the lamp that goes down with you; drawn only when something moved,
     // and fetched only when somebody starts down
     function face() {
-      var canvas = fell.querySelector("canvas"), mid = fell.querySelector(".mid"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cliff, lamp = [.5, .3], hand = null, until = 0, busy = false, was = 0;
-      try { cliff = window.CSS && CSS.supports("overflow", "clip") && cairnFell(canvas, innerWidth * devicePixelRatio > 700 ? "/cairn/fell.webp" : "/cairn/fell-s.webp"); } catch (e) { cliff = null; }
-      if (!cliff) { canvas.parentNode.remove(); return; }
+      var canvas = fell.querySelector("canvas"), mid = fell.querySelector(".mid"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cliff, lamp = [.5, .3], narrow, hand = null, until = 0, busy = false, was = 0;
+      try { cliff = window.CSS && CSS.supports("overflow", "clip") && cairnFell(canvas); } catch (e) { cliff = null; }
+      function flat() { fell.classList.add("flat"); canvas.parentNode && canvas.parentNode.remove(); }
+      if (!cliff) { flat(); return; }
+      canvas.addEventListener("webglcontextlost", flat);
       function ask() { if (!busy) { busy = true; requestAnimationFrame(draw); } }
       function draw(now) {
         busy = false; var box = fell.getBoundingClientRect(), H = canvas.clientHeight, W = canvas.clientWidth; if (cliff.lost || box.bottom < 0 || box.top > H || document.hidden) { was = 0; return; }
         var w = Math.round(Math.min(W * Math.min(devicePixelRatio, 2), W < 700 ? 900 : 1500)), h = Math.round(w * H / W); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-        var c = canvas.getBoundingClientRect(), m = mid.getBoundingClientRect(); cliff.box = [(m.left - c.left) / W, (m.top - c.top) / H, m.width / W, m.width * 1.625 / H];
+        var c = canvas.getBoundingClientRect(), m = mid.getBoundingClientRect(); cliff.box = [(m.left - c.left) / W, (m.top - c.top) / H, m.width / W, m.width * cliff.long / H];
         var a = fell.querySelector(".near-by"), r = a && a.getBoundingClientRect(), to = hand && now < until ? hand : r ? [(r.left + r.width / 2 - c.left) / W, (r.top + r.height / 2 - c.top) / H - .10] : [.5, .4];
         var k = calm || !was ? 1 : 1 - Math.exp(-Math.min(.2, (now - was) / 1000) * 3.5), d = [to[0] - lamp[0], to[1] - lamp[1]]; lamp = [lamp[0] + d[0] * k, lamp[1] + d[1] * k]; cliff.lamp = lamp; was = now;
         var t = new Date(), g = ((t.getHours() + t.getMinutes() / 60 + 6) % 12) / 12 * Math.PI; cliff.moon = [Math.cos(g), .38 + .45 * Math.sin(g)]; cliff.draw(1);
         if (Math.abs(d[0]) + Math.abs(d[1]) > .003 && !calm) ask(); else was = 0;
       }
-      cliff.ready.then(function () { canvas.classList.add("lit"); ask(); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); document.addEventListener("visibilitychange", ask);
+      function shape() { narrow = innerWidth <= innerHeight; return narrow ? cliff.use("/cairn/cliff-s.webp", 3.7, 5, .47) : cliff.use("/cairn/cliff.webp", 2.2, 3, 1); }
+      shape().then(function () { canvas.classList.add("lit"); ask(); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", function () { if (narrow !== innerWidth <= innerHeight) shape().then(ask, function () {}); ask(); }); document.addEventListener("visibilitychange", ask);
         // heard on the window: the hill lies over the foot of the pile, and must never take a press meant for a stone
         addEventListener("pointermove", function (e) { if (e.pointerType === "touch" || e.clientY < fell.getBoundingClientRect().top) return; var c = canvas.getBoundingClientRect(); hand = [(e.clientX - c.left) / c.width, (e.clientY - c.top) / c.height]; until = performance.now() + 5000; ask(); setTimeout(ask, 5100); }, { passive: true });
-        fell.addEventListener("transitionend", ask); setInterval(ask, 60000); }, function () { canvas.parentNode.remove(); });
+        fell.addEventListener("transitionend", ask); setInterval(ask, 60000); }, flat);
     }
     if (window.IntersectionObserver) { var way = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { way.disconnect(); face(); } }, { rootMargin: "-10% 0px 0px 0px" }); way.observe(fell.querySelector(".ledges")); } else face();
     // a stone opens its work here, on the page; each has its own address (/#kettle); the arrow keys go from stone to stone
