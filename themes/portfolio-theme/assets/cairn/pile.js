@@ -72,19 +72,22 @@ function cairnPile(canvas, src, keeperSrc) {
 // width the shape holds (narrow windows never see the rest).
 function cairnFell(canvas) {
   var gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" }); if (!gl) return null;
-  var fs = `precision highp float; uniform sampler2D R; uniform vec4 box; uniform vec3 lamp, moon; uniform float t, tall, cols, rows, part; varying vec2 p;
+  var fs = `precision highp float; uniform sampler2D R; uniform vec4 box; uniform vec3 lamp, moon; uniform float t, tall, cols, rows, part; uniform vec2 dots; varying vec2 p;
   float pan(float k, vec2 q) { q.x = (q.x - .5) / part + .5; q = clamp(q, vec2(.002), vec2(.998, .9995)); return texture2D(R, vec2((q.x + mod(k, cols)) / cols, (q.y + floor(k / cols)) / rows)).r; }
+  // on a wide window one point of the shape covers two or three of the screen's: read it through a soft curve, or every edge has little stairs
+  float soft(float k, vec2 q) { vec2 g = vec2(part, 1.), o = vec2(.5 - part * .5, 0.), u = (q - o) / g * dots - .5, i = floor(u), f = u - i, a = (1. - f) * (1. - f) * (1. - f) / 6., d = f * f * f / 6., b = 2. / 3. - f * f * (2. - f) * .5, c = 1. - a - b - d, m = a + b, n = c + d;
+    vec2 x = (i - .5 + b / m) / dots * g + o, y = (i + 1.5 + d / n) / dots * g + o; return m.y * (m.x * pan(k, x) + n.x * pan(k, vec2(y.x, x.y))) + n.y * (m.x * pan(k, vec2(x.x, y.y)) + n.x * pan(k, y)); }
   float high(vec2 q) { return -(pan(3., q) * 2.8 - 1.2) / 8.; }   // the wall is eight units wide; toward you is up
   float grain(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
-  float reach(vec3 P, vec3 to, float far, float j) { float s = 1.; for (int i = 0; i < 26; i++) { float k = (float(i) + j) / 26.; k = k * k * far + .003; vec3 Q = P + to * k; if (Q.z > .16) break; s = min(s, 1. - smoothstep(.002, .012, high(vec2(Q.x, Q.y / tall)) - Q.z)); } return s; }
+  float reach(vec3 P, vec3 to, float far, float j) { float s = 1.; for (int i = 0; i < 26; i++) { float k = (float(i) + j) / 26.; k = k * k * far + .003; vec3 Q = P + to * k; if (Q.z > .16) break; s = min(s, 1. - smoothstep(.002, .018, high(vec2(Q.x, Q.y / tall)) - Q.z)); } return s; }
   void main() {
-    vec2 q = (p - box.xy) / box.zw; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) { gl_FragColor = vec4(0.); return; }
-    float cover = smoothstep(.3, .7, pan(4., q)); if (cover < .01) { gl_FragColor = vec4(0.); return; }
-    vec3 N = vec3(pan(0., q) * 2. - 1., 1. - pan(1., q) * 2., 0.); N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy))); N = normalize(N); // y goes down, as on the page
-    vec3 P = vec3(q.x, q.y * tall, high(q)), L = lamp - P; float r = length(L), j = grain(gl_FragCoord.xy + fract(t) * 7.); L /= r;
+    vec2 q = (p - box.xy) / box.zw; if (abs(q.x - .5) > part * .5 || q.y < 0. || q.y > 1.) { gl_FragColor = vec4(0.); return; }
+    float cover = smoothstep(.3, .7, soft(4., q)); if (cover < .01) { gl_FragColor = vec4(0.); return; }
+    vec3 N = vec3(soft(0., q) * 2. - 1., 1. - soft(1., q) * 2., 0.); N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy))); N = normalize(N); // y goes down, as on the page
+    vec3 P = vec3(q.x, q.y * tall, -(soft(3., q) * 2.8 - 1.2) / 8.), L = lamp - P; float r = length(L), j = grain(gl_FragCoord.xy + fract(t) * 7.); L /= r;
     float lam = max(0., dot(N, L)), wet = pow(max(0., dot(N, normalize(L + vec3(0., 0., 1.)))), 24.) * .20, c = 0.; if (lam > 0.) c += (lam + wet) * .034 / (.016 + r * r * 1.5 + r * r * r * 5.) * reach(P + N * .003, L, min(r, .5), j);
     float m = max(0., dot(N, moon)); if (m > 0.) c += m * .13 * reach(P + N * .003, moon, .30, j);
-    float a = pan(2., q), air = smoothstep(-.02, .19, -P.z); c = (c + .006) * a * a * 2.3; c = pow(1. - exp(-c * 1.65), 1. / 1.75); c = mix(c, .04, air * .40);  // what lies deeper has more air before it
+    float a = soft(2., q), air = smoothstep(-.02, .19, -P.z); c = (c + .006) * a * a * 2.3; c = pow(1. - exp(-c * 1.65), 1. / 1.75); c = mix(c, .04, air * .40);  // what lies deeper has more air before it
     c += (grain(gl_FragCoord.xy * 1.7) - .5) * .012 + .014; gl_FragColor = vec4(vec3(c) * cover, cover);
   }`;
   function sh(k, s) { var o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
@@ -93,10 +96,11 @@ function cairnFell(canvas) {
   function at(n) { return gl.getUniformLocation(pr, n); }
   var o = { box: [0, 0, 1, 1], lamp: [.5, .5], moon: [.6, .6, -.5] }; canvas.addEventListener("webglcontextlost", function () { o.lost = true; canvas.remove(); });
   o.draw = function (t) { // the lamp comes in window parts too, and hangs a little in front of the rock
-    gl.viewport(0, 0, canvas.width, canvas.height); var b = o.box, m = o.moon, l = Math.hypot(m[0], m[1], .55); gl.uniform4fv(at("box"), b); gl.uniform3f(at("lamp"), (o.lamp[0] - b[0]) / b[2], (o.lamp[1] - b[1]) / b[3] * long, .17); gl.uniform3f(at("moon"), m[0] / l, -m[1] / l, .55 / l); gl.uniform1f(at("t"), t); gl.uniform1f(at("tall"), long); gl.uniform1f(at("cols"), cols); gl.uniform1f(at("part"), part); gl.uniform1f(at("rows"), Math.ceil(5 / cols)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.viewport(0, 0, canvas.width, canvas.height); var b = o.box, m = o.moon, l = Math.hypot(m[0], m[1], .55); gl.uniform4fv(at("box"), b); gl.uniform3f(at("lamp"), (o.lamp[0] - b[0]) / b[2], (o.lamp[1] - b[1]) / b[3] * long, .17); gl.uniform3f(at("moon"), m[0] / l, -m[1] / l, .55 / l); gl.uniform1f(at("t"), t); gl.uniform1f(at("tall"), long); gl.uniform1f(at("cols"), cols); gl.uniform1f(at("part"), part); gl.uniform2f(at("dots"), dots[0], dots[1]); gl.uniform1f(at("rows"), Math.ceil(5 / cols)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
-  // a phone turned on its side needs the other shape: use() takes one, and can be asked again
-  var long = 1, cols = 1, part = 1, tex = null;
-  o.use = function (src, l, c, w) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { if (tex) gl.deleteTexture(tex); gl.bindTexture(gl.TEXTURE_2D, tex = gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); }); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, i); o.long = long = l; cols = c; part = w; ok(o); }; i.onerror = no; i.src = src; }); };
+  // a phone turned on its side needs the other shape: use() takes one, and can be asked again. The old one stays until
+  // the new one is here; only the last one asked for counts, whichever arrives first. It answers true if it is the one now shown.
+  var long = 1, cols = 1, part = 1, dots = [1, 1], tex = null, turn = 0;
+  o.use = function (src, l, c, w) { var mine = ++turn; return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { if (mine !== turn) return ok(false); if (tex) gl.deleteTexture(tex); gl.bindTexture(gl.TEXTURE_2D, tex = gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); }); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, i); o.long = long = l; cols = c; part = w; dots = [i.width / c, i.height / Math.ceil(5 / c)]; ok(true); }; i.onerror = function () { mine === turn ? no() : ok(false); }; i.src = src; }); };
   return o;
 }
